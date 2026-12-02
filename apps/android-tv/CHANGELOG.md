@@ -2,6 +2,9 @@
 
 A native app (Kotlin, Jetpack Compose for TV, Media3) for Google TV and Android TV: [docs/android-tv.md](../../docs/android-tv.md).
 
+## Unreleased
+- **The TV app uses the phone app's package name** (`cloud.icosahedron.phone`) so that it can go to Google Play as the Android TV version of the same app (one store page, like Netflix). **For the TV this is a new app:** install it afresh and sign in again; the old one (`cloud.icosahedron.tv`) is no longer updated and can be removed.
+
 ## 0.2.14
 - **Ready for Google Play:** the build also makes the Android App Bundle (signed with the upload key) that Play needs, and the app targets Android 16 (API 36), which Play asks of new apps. Nothing changes for the TV itself.
 

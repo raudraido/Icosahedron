@@ -6,14 +6,17 @@ plugins {
 
 // The version comes from apps/android-tv/VERSION (CI passes it as -PversionName=... and -PversionCode=...).
 val appVersionName = (project.findProperty("versionName") as String?) ?: "0.0.0-dev"
-val appVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
+// The TV app is a form factor of the phone app on Google Play (the same package name, one store page), and Play wants every
+// version code of one app to be different: the TV app counts from 5 000 000, far above the phone app's.
+val appVersionCode = ((project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1) + 5_000_000
 
 android {
     namespace = "cloud.icosahedron.tv"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "cloud.icosahedron.tv"
+        // The same id as the phone app: on Google Play the TV app is added to it as the Android TV form factor
+        applicationId = "cloud.icosahedron.phone"
         minSdk = 26
         targetSdk = 36
         versionCode = appVersionCode

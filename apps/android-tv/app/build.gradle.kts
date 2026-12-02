@@ -10,12 +10,12 @@ val appVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNu
 
 android {
     namespace = "cloud.icosahedron.tv"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "cloud.icosahedron.tv"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
     }

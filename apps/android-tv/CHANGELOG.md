@@ -2,6 +2,9 @@
 
 A native app (Kotlin, Jetpack Compose for TV, Media3) for Google TV and Android TV: [docs/android-tv.md](../../docs/android-tv.md).
 
+## Unreleased
+- **Ready for Google Play:** the build also makes the Android App Bundle (signed with the upload key) that Play needs, and the app targets Android 16 (API 36), which Play asks of new apps. Nothing changes for the TV itself.
+
 ## 0.2.13
 - **A cover that is missing shows a music note** instead of an empty grey square: songs and albums without artwork (or whose picture the server cannot give) now look finished everywhere (lists, albums, the player).
 

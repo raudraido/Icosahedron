@@ -2,7 +2,7 @@
 
 A native app (Kotlin, Jetpack Compose for TV, Media3) for Google TV and Android TV: [docs/android-tv.md](../../docs/android-tv.md).
 
-## Unreleased
+## 0.2.16
 - **Scrobbling to Last.fm and ListenBrainz:** the TV now sends every play to them (before, only to Navidrome), through your sync server, with now playing, and keeps a play until the server has it. *Settings* shows both connections and turns *Scrobble* on or off; connect them in the phone or desktop app.
 
 ## 0.2.15

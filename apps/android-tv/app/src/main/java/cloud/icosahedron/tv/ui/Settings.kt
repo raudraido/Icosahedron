@@ -8,6 +8,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import cloud.icosahedron.tv.data.Scrobbler
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Arrangement
@@ -79,6 +83,8 @@ fun SettingsScreen() {
             }
         }
         Text("Click the style to change it. Starts after no key press; not while the lyrics are open.", color = Dim, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+        Spacer(Modifier.height(16.dp))
+        ScrobbleSettings()
         Spacer(Modifier.height(24.dp))
         ActionButton("Sign out", onClick = { app.signOut() })
     }
@@ -90,4 +96,40 @@ private fun Field(label: String, value: String) {
         Text(label, color = Dim, modifier = Modifier.width(140.dp))
         Text(value)
     }
+}
+
+/**
+ * Last.fm and ListenBrainz: the connections are made on a phone or the desktop app (a browser, or a pasted
+ * token, is no job for a remote) and kept on the sync server; here only "Scrobble" is turned on or off.
+ */
+@Composable
+private fun ScrobbleSettings() {
+    val client = App.instance.session?.client() ?: return
+    val scope = rememberCoroutineScope()
+    var loaded by remember { mutableStateOf(false) }
+    var lastfm by remember { mutableStateOf<Scrobbler.Connection?>(null) }
+    var listenbrainz by remember { mutableStateOf<Scrobbler.Connection?>(null) }
+    LaunchedEffect(Unit) {
+        lastfm = Scrobbler.lastfmConnection(client)
+        listenbrainz = Scrobbler.listenbrainzConnection(client)
+        loaded = true
+    }
+    @Composable
+    fun line(label: String, service: String, c: Scrobbler.Connection?, set: (Scrobbler.Connection) -> Unit) {
+        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(label, color = Dim, modifier = Modifier.width(140.dp))
+            if (c == null) Text(if (loaded) "Not connected" else "…", color = Dim)
+            else {
+                Text(c.username, modifier = Modifier.width(200.dp))
+                ActionButton(if (c.scrobble) "Scrobble: on" else "Scrobble: off", onClick = {
+                    val on = !c.scrobble
+                    set(Scrobbler.Connection(c.username, on))
+                    scope.launch { Scrobbler.setScrobbling(service, on, client) }
+                })
+            }
+        }
+    }
+    line("Last.fm", "lastfm", lastfm) { lastfm = it }
+    line("ListenBrainz", "listenbrainz", listenbrainz) { listenbrainz = it }
+    Text("Connect them in the phone app or the desktop app; every device of your account then follows.", color = Dim, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
 }

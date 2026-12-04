@@ -5,7 +5,9 @@ import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
 import java.security.MessageDigest
@@ -136,8 +138,22 @@ class SubsonicClient(val baseUrl: String, val user: String, val salt: String, va
 
     suspend fun addToPlaylist(playlistId: String, songId: String) { call("updatePlaylist", "playlistId" to playlistId, "songIdToAdd" to songId) }
 
-    suspend fun scrobble(id: String, submission: Boolean) {
-        call("scrobble", "id" to id, "submission" to submission.toString())
+    /** [timeMs]: when the play started (Unix milliseconds), so a play sent later still gets its real time. */
+    suspend fun scrobble(id: String, submission: Boolean, timeMs: Long? = null) {
+        if (timeMs != null) call("scrobble", "id" to id, "submission" to submission.toString(), "time" to timeMs.toString())
+        else call("scrobble", "id" to id, "submission" to submission.toString())
+    }
+
+    /** The engine's own API (the Last.fm and ListenBrainz calls): the credentials go in an Authorization header. Status 0 when it cannot be reached. */
+    suspend fun engine(method: String, path: String, json: JSONObject? = null): Pair<Int, String> = withContext(Dispatchers.IO) {
+        val body = json?.toString()?.toRequestBody("application/json".toMediaType())
+        val req = Request.Builder().url(baseUrl.trimEnd('/') + path)
+            .header("Authorization", "Subsonic u=$user&t=$token&s=$salt")
+            .method(method, body ?: if (method == "GET" || method == "DELETE") null else "".toRequestBody())
+            .build()
+        try {
+            http.newCall(req).execute().use { r -> r.code to (r.body?.string() ?: "") }
+        } catch (e: IOException) { 0 to "" }
     }
 
     companion object {

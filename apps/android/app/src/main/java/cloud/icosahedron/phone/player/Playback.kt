@@ -13,7 +13,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import cloud.icosahedron.phone.data.ListenBrainz
+import cloud.icosahedron.phone.data.Scrobbler
 import cloud.icosahedron.phone.data.SubsonicClient
 import cloud.icosahedron.phone.data.Track
 import kotlinx.coroutines.CoroutineScope
@@ -35,7 +35,7 @@ object Playback {
         set(v) {
             field = v
             // a ListenBrainz connection made earlier, or on another device, counts from the first play
-            if (v != null) scope.launch(Dispatchers.IO) { try { ListenBrainz.load(v) } catch (_: Exception) { } }
+            if (v != null) scope.launch(Dispatchers.IO) { try { Scrobbler.load(v); Scrobbler.flush(v) } catch (_: Exception) { } }
         }
 
     var queue by mutableStateOf<List<Track>>(emptyList())
@@ -67,11 +67,14 @@ object Playback {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var scrobbledId: String? = null
+    /** When the current song started (Unix seconds): the time a listen is filed under. */
+    private var startedSec = 0L
 
     fun init(context: Context) {
         if (::player.isInitialized) return
         appContext = context.applicationContext
         Offline.init(appContext)
+        Scrobbler.init(appContext.filesDir)
         player = ExoPlayer.Builder(appContext)
             .setMediaSourceFactory(androidx.media3.exoplayer.source.DefaultMediaSourceFactory(Offline.dataSourceFactory()))
             .setAudioAttributes(
@@ -400,10 +403,12 @@ object Playback {
 
     // The server's play count: "now playing" at the start, the play itself after half the track.
     private fun nowPlaying() {
+        startedSec = 0 // unknown until this really is a play (a restored queue is not)
         if (!player.playWhenReady) return // a restored queue is not a play
         val t = current ?: return
         val c = client ?: return
-        scope.launch(Dispatchers.IO) { try { c.scrobble(t.id, false) } catch (_: Exception) { }; try { ListenBrainz.nowPlaying(t, c) } catch (_: Exception) { } }
+        startedSec = System.currentTimeMillis() / 1000
+        scope.launch(Dispatchers.IO) { try { Scrobbler.nowPlaying(t, c); Scrobbler.flush(c) } catch (_: Exception) { } }
     }
 
     private fun scrobbleWhenDue() {
@@ -413,7 +418,8 @@ object Playback {
         if (dur > 0 && positionMs >= minOf(dur / 2, 4 * 60_000L)) {
             scrobbledId = t.id
             val c = client ?: return
-            scope.launch(Dispatchers.IO) { try { c.scrobble(t.id, true) } catch (_: Exception) { }; try { ListenBrainz.played(t, c) } catch (_: Exception) { } }
+            val started = startedSec.takeIf { it > 0 } ?: (System.currentTimeMillis() / 1000 - positionMs / 1000)
+            scope.launch(Dispatchers.IO) { try { Scrobbler.played(t, started, c) } catch (_: Exception) { } }
         }
     }
 }

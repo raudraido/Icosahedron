@@ -2,6 +2,9 @@
 
 A native app (Kotlin, Jetpack Compose, Media3) for Android phones and tablets, built to match the iOS app: [docs/android.md](../../docs/android.md).
 
+## Unreleased
+- **Plays reach Last.fm too, and none are lost:** the phone now sends every play to Last.fm (when connected with *Scrobble* on; before, that switch did nothing) as well as to ListenBrainz and Navidrome. A play is kept on the phone until the server has it, so one made offline (cached songs) or while the server was down is sent later. It is filed under the time the song *started*, as Last.fm and ListenBrainz expect.
+
 ## 0.1.40
 - **A cover that is missing shows a music note** instead of an empty grey square: songs and albums without artwork (or whose picture the server cannot give) now look finished in every list, the player and the mini player.
 - **ListenBrainz:** *Settings → ListenBrainz* connects your own account by pasting your user token (no app key needed) and scrobbles every play through your server, with now playing. Last.fm's API keys need Last.fm Pro from 1 December.

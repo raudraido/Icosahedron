@@ -28,7 +28,7 @@ class ListenBrainz {
         if (name.isNotEmpty()) {
             state = State.CONNECTED; username = name; scrobble = o?.optBoolean("scrobbleEnabled") ?: false
         } else { state = State.DISCONNECTED; scrobble = false }
-        scrobbling = scrobble
+        Scrobbler.listenbrainz = scrobble
     }
 
     suspend fun connect(token: String, c: SubsonicClient) {
@@ -44,32 +44,11 @@ class ListenBrainz {
     }
 
     suspend fun setScrobbling(on: Boolean, c: SubsonicClient) {
-        scrobble = on; scrobbling = on
+        scrobble = on; Scrobbler.listenbrainz = on
         c.engine("PUT", "/listenbrainz/toggles", JSONObject().put("scrobbleEnabled", on))
     }
 
     suspend fun disconnect(c: SubsonicClient) {
-        c.engine("DELETE", "/listenbrainz/connection"); state = State.DISCONNECTED; scrobble = false; scrobbling = false
-    }
-
-    companion object {
-        /** Mirrors the connection's "scrobble" switch for the player, which must not wait on the settings page. */
-        @Volatile var scrobbling = false
-
-        /** The player calls this once it has a client, so a connection made earlier (or on another device) counts. */
-        suspend fun load(c: SubsonicClient) {
-            val (st, body) = c.engine("GET", "/listenbrainz/connection")
-            scrobbling = st == 200 && try { JSONObject(body).optBoolean("scrobbleEnabled") } catch (_: Exception) { false }
-        }
-
-        private fun meta(t: Track) = JSONObject().put("title", t.title).put("artist", t.artist).put("album", t.album ?: "").put("duration", t.duration)
-
-        suspend fun nowPlaying(t: Track, c: SubsonicClient) {
-            if (scrobbling) c.engine("POST", "/listenbrainz/nowplaying", JSONObject().put("track", meta(t)))
-        }
-
-        suspend fun played(t: Track, c: SubsonicClient) {
-            if (scrobbling) c.engine("POST", "/listenbrainz/scrobble", JSONObject().put("track", meta(t)).put("timestamp", System.currentTimeMillis() / 1000))
-        }
+        c.engine("DELETE", "/listenbrainz/connection"); state = State.DISCONNECTED; scrobble = false; Scrobbler.listenbrainz = false
     }
 }

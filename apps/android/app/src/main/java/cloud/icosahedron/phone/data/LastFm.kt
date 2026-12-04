@@ -26,7 +26,8 @@ class LastFm {
         val (cs, cb) = c.engine("GET", "/lastfm/connection")
         val o = if (cs == 200) try { JSONObject(cb) } catch (_: Exception) { null } else null
         val name = o?.optString("username").orEmpty()
-        if (name.isNotEmpty()) { state = State.CONNECTED; username = name; scrobble = o?.optBoolean("scrobbleEnabled") ?: false } else state = State.DISCONNECTED
+        if (name.isNotEmpty()) { state = State.CONNECTED; username = name; scrobble = o?.optBoolean("scrobbleEnabled") ?: false } else { state = State.DISCONNECTED; scrobble = false }
+        Scrobbler.lastfm = scrobble
     }
 
     /** Step 1: the address of Last.fm's approval page (to open in the browser). */
@@ -48,7 +49,7 @@ class LastFm {
         if (ok) { pendingToken = null; message = null; refresh(c) } else message = "Not approved yet: approve on Last.fm, then try again"
     }
 
-    suspend fun setScrobbling(on: Boolean, c: SubsonicClient) { scrobble = on; c.engine("PUT", "/lastfm/toggles", JSONObject().put("scrobbleEnabled", on)) }
+    suspend fun setScrobbling(on: Boolean, c: SubsonicClient) { scrobble = on; Scrobbler.lastfm = on; c.engine("PUT", "/lastfm/toggles", JSONObject().put("scrobbleEnabled", on)) }
 
-    suspend fun disconnect(c: SubsonicClient) { c.engine("DELETE", "/lastfm/connection"); state = State.DISCONNECTED; scrobble = false }
+    suspend fun disconnect(c: SubsonicClient) { c.engine("DELETE", "/lastfm/connection"); state = State.DISCONNECTED; scrobble = false; Scrobbler.lastfm = false }
 }

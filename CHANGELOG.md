@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **ListenBrainz saves a play while the song is still playing:** at half the song (or 4 minutes), not only when it ends or is skipped, so *Recently Played* updates at once. Last.fm and ListenBrainz now also get the time the song *started*, not the moment it counted. A failed ListenBrainz save is written to the console instead of vanishing.
+
 ## 0.21.5
 - **ListenBrainz, no developer key:** Last.fm requires Last.fm Pro for API keys from 1 December, which would stop Last.fm for every user of the app at once. *Settings → Integrations → ListenBrainz* connects your own ListenBrainz account by pasting your user token (listenbrainz.org/settings) and gives the same two things: scrobbling and **Recently Played** (used before Last.fm when both are on). Needs the Icosahedron HUB. The Last.fm section now says when Last.fm stops answering the app.
 ## 0.21.4

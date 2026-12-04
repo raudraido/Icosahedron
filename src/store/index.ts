@@ -478,6 +478,19 @@ export function activeLastfmKey(): string {
   return useStore.getState().activeServerId ?? LASTFM_DEFAULT_SERVER_KEY;
 }
 
+// ListenBrainz saves the listen as soon as the track passes the threshold (half, or 4 minutes), not
+// only when it ends or is skipped, so the history updates while it is still playing.
+let lbSubmittedId: string | null = null;
+// When the current song started (Unix seconds): Last.fm and ListenBrainz file a listen under its start, not under
+// the moment it counted. Set by the "now playing" call at the start of each song (0 until the first one).
+let playStartedSec = 0;
+const listenTime = () => playStartedSec || Math.floor(Date.now() / 1000);
+function submitListenBrainz(meta: { title: string; artist: string; album: string; duration: number }) {
+  listenBrainz.scrobble(meta, listenTime())
+    .then(() => queryClient.invalidateQueries({ queryKey: ["listenbrainz-history"] }))
+    .catch((e) => console.error("ListenBrainz scrobble failed:", e));
+}
+
 // Every scrobble() call in this file goes through here instead of api.scrobble
 // directly, so Settings' "Scrobble" toggle has exactly one place to gate —
 // when off, nothing reaches Navidrome (which is what actually relays on to
@@ -496,6 +509,7 @@ export function activeLastfmKey(): string {
 // call stack with it regardless.
 function scrobble(track: Track, submission: boolean) {
   setTimeout(() => {
+    if (!submission) playStartedSec = Math.floor(Date.now() / 1000);
     if (useStore.getState().scrobbleEnabled) {
       api.scrobble(track.id, submission).catch(() => {});
     }
@@ -503,9 +517,11 @@ function scrobble(track: Track, submission: boolean) {
     if (lbScrobbleEnabled && lbConnected) {
       const meta = { title: track.title, artist: track.artist, album: track.album ?? "", duration: track.duration_secs };
       if (submission) {
-        listenBrainz.scrobble(meta, Math.floor(Date.now() / 1000))
-          .then(() => queryClient.invalidateQueries({ queryKey: ["listenbrainz-history"] })).catch(() => {});
+        // Already saved at the halfway point (see the "progress" case), don't save it twice.
+        if (lbSubmittedId === track.id) lbSubmittedId = null;
+        else submitListenBrainz(meta);
       } else {
+        lbSubmittedId = null;
         listenBrainz.nowPlaying(meta).catch(() => {});
       }
     }
@@ -519,7 +535,7 @@ function scrobble(track: Track, submission: boolean) {
       // right away instead of leaving the sidebar to catch up on its own.
       const refreshRecentlyPlayed = () => queryClient.invalidateQueries({ queryKey: ["lastfm-recent-tracks"] });
       if (submission) {
-        api.lastfmScrobble(meta, Math.floor(Date.now() / 1000), serverId).then(refreshRecentlyPlayed).catch(() => {});
+        api.lastfmScrobble(meta, listenTime(), serverId).then(refreshRecentlyPlayed).catch(() => {});
       } else {
         // No cache-poking here (an earlier attempt tried optimistically
         // writing into the "lastfm-recent-tracks" query cache directly) — the
@@ -1513,6 +1529,11 @@ function handleAudioEvent(payload: AudioEventPayload) {
       // duration-based since JS learns position via these ticks).
       const currentTrack = s.queue[s.currentIndex];
       const remaining = duration - currentTime;
+      if (currentTrack && lbSubmittedId !== currentTrack.id && s.lbConnected && s.lbScrobbleEnabled
+        && pastScrobbleThreshold(currentTime, duration)) {
+        lbSubmittedId = currentTrack.id;
+        submitListenBrainz({ title: currentTrack.title, artist: currentTrack.artist, album: currentTrack.album ?? "", duration: currentTrack.duration_secs });
+      }
       // No gapless chain while casting: the cast device can't follow it, and
       // local playback has to be started again through playTrack so that it
       // stays lined up with the cast stream (see the "ended" case below).

@@ -230,8 +230,10 @@ class SubsonicClient(val baseUrl: String, val user: String, val salt: String, va
     suspend fun createShare(id: String): String? =
         call("createShare", "id" to id).optJSONObject("shares")?.objs("share")?.firstOrNull()?.str("url")
 
-    suspend fun scrobble(id: String, submission: Boolean) {
-        call("scrobble", "id" to id, "submission" to submission.toString())
+    /** [timeMs]: when the play started (Unix milliseconds), so a play sent later still gets its real time. */
+    suspend fun scrobble(id: String, submission: Boolean, timeMs: Long? = null) {
+        if (timeMs != null) call("scrobble", "id" to id, "submission" to submission.toString(), "time" to timeMs.toString())
+        else call("scrobble", "id" to id, "submission" to submission.toString())
     }
 
     companion object {

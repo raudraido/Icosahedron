@@ -368,9 +368,11 @@ function onStoreChange(): void {
   const s = useStore.getState();
   if (useSync.getState().status !== "online") { lastQueue = s.queue; return; }
   const queueChanged = s.queue !== lastQueue;
-  lastQueue = s.queue;
-  // Idle devices stay silent; a pause/stop is still published once.
+  // Idle devices stay silent; a pause/stop is still published once. `lastQueue` is only moved on once the
+  // queue has really gone out: a queue loaded while this player is idle (sent here from a phone) must still
+  // be published when the playing starts, or the others keep showing the old queue with the new position.
   if (!s.playing && !wasPlaying) return;
+  if (queueChanged) lastQueue = s.queue;
   const key = `${s.currentIndex}|${s.playing}|${s.queue.length}|${s.queue[s.currentIndex]?.id}|${s.shuffle}|${s.repeat}`;
   if (!queueChanged && key === lastPublishedKey && s.playing === wasPlaying) return;
   wasPlaying = s.playing;

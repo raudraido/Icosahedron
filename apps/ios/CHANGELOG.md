@@ -1,6 +1,6 @@
 # iOS app changelog
 
-## Unreleased
+## 0.2.24
 - **ListenBrainz:** the account page connects your own ListenBrainz account by pasting your user token (no app key needed). Plays, also those made offline, are sent through the server next to Last.fm. Last.fm's API keys need Last.fm Pro from 1 December.
 - The sync server is called **Icosahedron HUB** (it was "the web engine"), also in the "Not available" note in Settings.
 

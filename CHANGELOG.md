@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.21.6
 - **A queue sent to the desktop shows correctly on the phone:** when the desktop was idle and a phone sent it a playlist, the phone kept showing the desktop's old queue (wrong titles and covers) while the right songs played. The desktop now always sends the new queue when playing starts.
 - **ListenBrainz saves a play while the song is still playing:** at half the song (or 4 minutes), not only when it ends or is skipped, so *Recently Played* updates at once. Last.fm and ListenBrainz now also get the time the song *started*, not the moment it counted. A failed ListenBrainz save is written to the console instead of vanishing.
 

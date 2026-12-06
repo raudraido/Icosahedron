@@ -478,6 +478,15 @@ function registerIpcHandlers(): void {
   ipcMain.handle("cover_art_url", (_e, { coverId, size }) => requireClient().coverArtUrl(coverId, size ?? undefined));
   ipcMain.handle("sync_auth", () => requireClient().syncAuth());
   ipcMain.handle("stream_url", (_e, { songId }) => requireClient().streamUrl(songId));
+  // The audio of a song as bytes, for the waveform. The page cannot fetch it itself: a request from the app's own
+  // page is "cross-site" and Navidrome 0.65 then ignores the sign-in in the address ("missing parameter: 'u'"),
+  // answering with a small JSON error that cannot be decoded. The main process has no such header.
+  ipcMain.handle("fetch_audio", async (_e, { songId }) => {
+    const resp = await fetch(requireClient().streamUrl(songId));
+    if (!resp.ok) throw new Error(`stream: HTTP ${resp.status}`);
+    if (/json|xml/.test(resp.headers.get("content-type") ?? "")) throw new Error("stream: the server did not send audio");
+    return new Uint8Array(await resp.arrayBuffer());
+  });
 
   // ── Downloads (electron/main/downloads.ts): songs kept on this computer, played through a server on 127.0.0.1 ──
   ipcMain.handle("downloads_state", () => downloads.state());

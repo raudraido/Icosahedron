@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.21.7
 - **The waveform is back:** Navidrome 0.65 refuses a song the app's own page asks for (the request counts as "cross-site" and the sign-in in the address is ignored), so no song got a waveform, only the plain bar. The desktop app now fetches the song in its main process.
 
 ## 0.21.6

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../store";
+import { platform } from "../platform";
 
 // Real per-track waveform — ports the old app's Canvas-drawn bar waveform
 // (footer_bar.qml's `displayMode: 2`), which is fed by native amplitude
@@ -76,9 +77,17 @@ function stripFlacMetadata(buf: ArrayBuffer): ArrayBuffer {
 // while still reflecting a bucket's actual energy. footer_bar.qml's rebuildBarPath
 // then blends 0.7*rms + 0.3*peak across however many of those RMS points land in
 // each displayed bar, clamped to [0.04, 1.0] with no further normalization.
-async function decodePeaks(url: string): Promise<number[]> {
-  const resp = await fetch(url);
-  const arrayBuffer = await resp.arrayBuffer();
+async function decodePeaks(url: string, trackId: string): Promise<number[]> {
+  // The desktop app's own page cannot fetch the stream (see "fetch_audio" in electron/main/index.ts): the main
+  // process does it. The web app is served from the same site as the server, so it fetches itself.
+  let arrayBuffer: ArrayBuffer;
+  if (platform.kind === "electron") {
+    const bytes = await platform.invoke<Uint8Array>("fetch_audio", { songId: trackId });
+    arrayBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+  } else {
+    const resp = await fetch(url);
+    arrayBuffer = await resp.arrayBuffer();
+  }
   const ctx = getAudioContext();
   const audioBuffer = await ctx.decodeAudioData(stripFlacMetadata(arrayBuffer));
   const channelData = audioBuffer.getChannelData(0);
@@ -244,7 +253,7 @@ export function Waveform({ streamUrl, trackId, duration, onSeek, getPosition }: 
 
     setRawPeaks(null);
     let cancelled = false;
-    decodePeaks(streamUrl)
+    decodePeaks(streamUrl, trackId)
       .then((p) => { if (!cancelled) { rawPeaksCache.set(trackId, p); setRawPeaks(p); } })
       .catch(() => { if (!cancelled) setRawPeaks(null); });
     return () => { cancelled = true; };

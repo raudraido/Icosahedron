@@ -44,5 +44,7 @@ COPY --from=web /repo/dist-web ./web
 VOLUME /data
 EXPOSE 8080
 USER node
-HEALTHCHECK CMD wget -qO- http://127.0.0.1:8080/healthz || exit 1
+# Healthy when the engine answers /healthz, or (the discovery service, same image) the discovery
+# responder answers on UDP 7360.
+HEALTHCHECK CMD ["node", "src/healthcheck.mjs"]
 CMD ["node", "src/index.mjs"]

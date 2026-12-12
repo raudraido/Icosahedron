@@ -15,6 +15,8 @@ import mdnsFactory from "multicast-dns";
 
 export const DISCOVERY_PORT = 7360;
 export const DISCOVERY_QUERY = "who is icosahedron?";
+/** Sent by the container healthcheck (src/healthcheck.mjs); answered with "ok" on any address. */
+export const HEALTH_QUERY = "icosahedron health?";
 
 const toInt = (ip) => ip.split(".").reduce((a, b) => (a << 8) + Number(b), 0) >>> 0;
 const sameSubnet = (a, b, mask) => (toInt(a) & toInt(mask)) === (toInt(b) & toInt(mask));
@@ -103,7 +105,9 @@ export function startDiscovery({ port = DISCOVERY_PORT, publicUrl, enginePort = 
   const mdnsHandle = mdns ? startMdns({ publicUrl, enginePort, name, id, interfaces }) : null;
   const socket = dgram.createSocket({ type: "udp4", reuseAddr: true });
   socket.on("message", (msg, rinfo) => {
-    if (!msg.toString().toLowerCase().includes(DISCOVERY_QUERY)) return;
+    const text = msg.toString().toLowerCase();
+    if (text.includes(HEALTH_QUERY)) { socket.send("ok", rinfo.port, rinfo.address); return; }
+    if (!text.includes(DISCOVERY_QUERY)) return;
     const address = addressFor(rinfo.address, { publicUrl, enginePort }, interfaces);
     if (!address) return;
     socket.send(JSON.stringify({ address, id, name }), rinfo.port, rinfo.address);

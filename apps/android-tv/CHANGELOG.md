@@ -2,7 +2,7 @@
 
 A native app (Kotlin, Jetpack Compose for TV, Media3) for Google TV and Android TV: [docs/android-tv.md](../../docs/android-tv.md).
 
-## Unreleased
+## 0.2.17
 - **Karaoke lyrics, word by word** (like on the phones): when the song has a karaoke lyrics file on the server, the words of the line that is sung are lit one by one (sung words white, the one being sung in the accent colour, the rest dim).
 - **Screensaver: HDR mode on/off** (Settings): turn it off if the music cuts out for a moment when the TV switches into its HDR mode. The colour boost only shows while HDR is on.
 - **Settings scrolls:** the Sign out button at the bottom could not be seen (only a thin edge); the page now scrolls with the focus.

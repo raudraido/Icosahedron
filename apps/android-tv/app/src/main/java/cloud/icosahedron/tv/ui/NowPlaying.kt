@@ -63,6 +63,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -293,6 +294,16 @@ private fun LyricsPanel(t: Track) {
             val state = rememberLazyListState()
             val scope = rememberCoroutineScope()
             LaunchedEffect(current) { if (current >= 0) state.animateScrollToItem((current - 2).coerceAtLeast(0)) }
+            // A song with karaoke lyrics: the position is read every 100 ms (the clock of the player is too coarse for words),
+            // only while the sung line has timed words
+            val words = list.getOrNull(current)?.words
+            var fine by remember(current) { androidx.compose.runtime.mutableLongStateOf(Playback.positionMs) }
+            LaunchedEffect(current, words != null) {
+                if (words != null) while (true) {
+                    fine = Playback.player.currentPosition
+                    delay(100)
+                }
+            }
             LazyColumn(
                 state = state,
                 contentPadding = PaddingValues(vertical = 24.dp),
@@ -309,7 +320,22 @@ private fun LyricsPanel(t: Track) {
             ) {
                 itemsIndexed(list) { i, line ->
                     val here = i == current
-                    Text(
+                    val w = line.words
+                    if (here && w != null) {
+                        // The words already sung are white, the one being sung is in the accent colour, the rest is dim
+                        Text(
+                            androidx.compose.ui.text.buildAnnotatedString {
+                                w.forEachIndexed { k, word ->
+                                    val end = word.endMs ?: w.getOrNull(k + 1)?.startMs ?: Long.MAX_VALUE
+                                    val c = when { fine >= end -> Color.White; fine >= word.startMs -> Accent; else -> Color.White.copy(alpha = 0.5f) }
+                                    withStyle(androidx.compose.ui.text.SpanStyle(color = c)) { append(word.text) }
+                                }
+                            },
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                        )
+                    } else Text(
                         line.text.ifBlank { "♪" },
                         fontSize = if (here) 20.sp else 16.sp,
                         fontWeight = if (here) FontWeight.SemiBold else FontWeight.Normal,

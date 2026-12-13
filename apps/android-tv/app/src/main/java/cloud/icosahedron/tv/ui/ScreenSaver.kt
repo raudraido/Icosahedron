@@ -83,6 +83,11 @@ object ScreenSaverPrefs {
     fun nextBoost() { boost = (boost + 1) % 3; prefs.edit().putInt("saverBoost", boost).apply() }
     val boostLabel get() = arrayOf("Off", "Low", "High")[boost]
 
+    /** The tiny HDR clip that puts the TV in its HDR mode (a real black on an OLED); off for those whose sound cuts out when the TV switches. */
+    var hdr by mutableStateOf(prefs.getBoolean("saverHdr", true))
+        private set
+    fun toggleHdr() { hdr = !hdr; prefs.edit().putBoolean("saverHdr", hdr).apply() }
+
     var lyricsOpen by mutableStateOf(false)
 
     fun turn(on: Boolean) { enabled = on; prefs.edit().putBoolean("saverOn", on).apply() }
@@ -121,7 +126,7 @@ fun ScreenSaver() {
                 }
             ScreenSaverPrefs.Style.Mosaic -> Mosaic()
         }
-        HdrKeeper(Modifier.align(Alignment.BottomEnd))
+        if (ScreenSaverPrefs.hdr) HdrKeeper(Modifier.align(Alignment.BottomEnd))
     }
 }
 

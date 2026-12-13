@@ -3,6 +3,8 @@
 package cloud.icosahedron.tv.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -33,7 +35,8 @@ import cloud.icosahedron.tv.BuildConfig
 fun SettingsScreen() {
     val app = App.instance
     val session = app.session ?: return
-    Column(Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 16.dp)) {
+    // Scrolls with the focus: the page is longer than the screen (Sign out is at its end)
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 48.dp, vertical = 16.dp)) {
         Row(Modifier.padding(bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             ProfileAvatar(72.dp)
             Text(session.user, fontSize = 30.sp, modifier = Modifier.padding(start = 20.dp))
@@ -77,9 +80,16 @@ fun SettingsScreen() {
         }
         if (ScreenSaverPrefs.enabled) {
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Colour boost", color = Dim, modifier = Modifier.width(140.dp))
-                ActionButton(ScreenSaverPrefs.boostLabel, onClick = { ScreenSaverPrefs.nextBoost() })
-                Text("For the washed out colours of the TV's HDR mode.", color = Dim, fontSize = 13.sp)
+                Text("HDR mode", color = Dim, modifier = Modifier.width(140.dp))
+                ActionButton(if (ScreenSaverPrefs.hdr) "On" else "Off", onClick = { ScreenSaverPrefs.toggleHdr() })
+                Text("Puts the TV in its HDR mode (a true black on an OLED). Off: if the music cuts out when it starts.", color = Dim, fontSize = 13.sp)
+            }
+            if (ScreenSaverPrefs.hdr) {
+                Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Colour boost", color = Dim, modifier = Modifier.width(140.dp))
+                    ActionButton(ScreenSaverPrefs.boostLabel, onClick = { ScreenSaverPrefs.nextBoost() })
+                    Text("For the washed out colours of the TV's HDR mode.", color = Dim, fontSize = 13.sp)
+                }
             }
         }
         Text("Click the style to change it. Starts after no key press; not while the lyrics are open.", color = Dim, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))

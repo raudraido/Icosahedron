@@ -46,6 +46,9 @@ struct HomeView: View {
                 .padding(.top, 4)
             }
             .toolbar(.hidden, for: .navigationBar) // no title: the quick buttons start at the top
+            // Without a navigation bar nothing covers the status bar: blur what scrolls under the clock and battery.
+            // A zero-height view whose background reaches up through the top safe area.
+            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(.bar) }
             .libraryDestinations()
             .sheet(isPresented: $showSettings) { SettingsView() }
             .task { await load() }

@@ -1,6 +1,6 @@
 # iOS app changelog
 
-## Unreleased
+## 0.2.25
 - **Home: the clock and battery stay readable.** What scrolls under the status bar is now blurred.
 - **AirPlay suggestions:** the app tells iOS that it plays long-form audio, so iOS can suggest a nearby AirPlay speaker you often use (it may also switch to it by itself).
 

@@ -608,7 +608,8 @@ final class PlayerModel {
 
     private func configureSession() {
         let s = AVAudioSession.sharedInstance()
-        try? s.setCategory(.playback, mode: .default)
+        // Long-form audio: iOS learns where the user listens and suggests (or picks) a nearby AirPlay speaker.
+        try? s.setCategory(.playback, mode: .default, policy: .longFormAudio)
         // Not activated here: opening the app must not silence the music of other apps. activateSession() runs when something plays.
         NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
             guard let self,

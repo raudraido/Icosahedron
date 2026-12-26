@@ -1,5 +1,9 @@
 # iOS app changelog
 
+## Unreleased
+- **Home: the clock and battery stay readable.** What scrolls under the status bar is now blurred.
+- **AirPlay suggestions:** the app tells iOS that it plays long-form audio, so iOS can suggest a nearby AirPlay speaker you often use (it may also switch to it by itself).
+
 ## 0.2.24
 - **ListenBrainz:** the account page connects your own ListenBrainz account by pasting your user token (no app key needed). Plays, also those made offline, are sent through the server next to Last.fm. Last.fm's API keys need Last.fm Pro from 1 December.
 - The sync server is called **Icosahedron HUB** (it was "the web engine"), also in the "Not available" note in Settings.

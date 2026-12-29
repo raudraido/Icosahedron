@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- **Settings → Sync Server is split into four tabs:** *This player*, *Devices* (players, signed-in access and app passwords, jukebox), *Security* (secure sign-in, Quick Connect) and *Server* (BPM analysis, server data). The connection state is one line on top, and the sign-in history is folded away until you ask for it.
+- **Quick Connect has its own entry in Settings**, greyed out (with the reason in its tooltip) while no sync server is connected.
+
 ## 0.21.7
 - **The waveform is back:** Navidrome 0.65 refuses a song the app's own page asks for (the request counts as "cross-site" and the sign-in in the address is ignored), so no song got a waveform, only the plain bar. The desktop app now fetches the song in its main process.
 

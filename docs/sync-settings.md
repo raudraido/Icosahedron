@@ -4,12 +4,16 @@ What every player's **Settings → Sync Server** section does. The engine side (
 
 ## Sections
 
-1. **Connection:** the engine's address (desktop and iOS; the web app is the engine's own site), the state (online / connecting / offline), the signed-in user. *Join* and *Leave*: leaving disconnects and forgets the address on this device; nothing local is deleted.
-2. **This player:** its name (editable; the automatic name is only a starting point).
-3. **Registered players:** every player of your account, online or not, with *last seen*. Rename any of them. **Forget** is offered for offline players only. It is housekeeping: a player that is still signed in registers again. Offline players disappear by themselves after 90 days.
-4. **What this player keeps in sync:** switches, stored on the player itself (see below).
-5. **BPM analysis** (server administrators only; hidden for everyone else and when the HUB is too old): how many songs have a BPM, a **Start analysis** button with the number of songs at a time (default 4), live progress with an estimate, **Stop**, and **Try the failed again**. How it works: [below](#bpm-analysis).
-6. **Server data:** *Clear stored queue* and *Clear shared preferences* (the engine's `clear` message).
+On the desktop and web app the screen has a connection line on top and four sub-tabs under it, shown while the HUB is connected. iOS still shows its sections in one list.
+
+**Connection** (above the sub-tabs): the engine's address (desktop and iOS; the web app is the engine's own site) and the state (online / connecting / offline). *Join* and *Leave*: leaving disconnects and forgets the address on this device; nothing local is deleted.
+
+| Sub-tab | Sections |
+|---|---|
+| **This player** | **This player:** its name (editable; the automatic name is only a starting point). **What this player keeps in sync:** switches, stored on the player itself (see below). |
+| **Devices** | **Players:** every player of your account, online or not, with *last seen*. Rename any of them. **Forget** is offered for offline players only. It is housekeeping: a player that is still signed in registers again. Offline players disappear by themselves after 90 days. **Signed-in access:** the trusted devices and app passwords of [secure sign-in](secure-sign-in.md); removing one takes its access away. **[Jukebox](jukebox.md)**. |
+| **Security** | **Secure sign-in:** on/off, recovery codes, invites, sign-in history (folded away until asked for). **[Quick Connect](quick-connect.md)**. |
+| **Server** | **BPM analysis** (server administrators only; hidden for everyone else and when the HUB is too old): how many songs have a BPM, a **Start analysis** button with the number of songs at a time (default 4), live progress with an estimate, **Stop**, and **Try the failed again**. How it works: [below](#bpm-analysis). **Server data:** *Clear stored queue* and *Clear shared preferences* (the engine's `clear` message). |
 
 ## What can be synced
 

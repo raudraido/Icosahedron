@@ -13,7 +13,7 @@ import { ScrollThumb } from "../components/ScrollThumb";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { platform } from "../platform";
 import { Section, Row, ToggleRow } from "./SettingsParts";
-import { SyncServerTab } from "./SyncSettings";
+import { SyncServerTab, QuickConnectSection } from "./SyncSettings";
 import { useSync } from "../lib/sync";
 import { UsersTab } from "./UsersTab";
 import { PluginsTab } from "./PluginsTab";
@@ -26,7 +26,7 @@ import { useAvatar, removeMyAvatar } from "../lib/avatar";
 // App.tsx's NAV array. Sub-tabs run down the left (System, Downloads, Playback, …,
 // Themes — which also holds the theme builder —, Servers, Users, Hotkeys).
 
-type SettingsTab = "system" | "downloads" | "playback" | "integrations" | "sync" | "appearance" | "themes" | "servers" | "users" | "plugins" | "hotkeys";
+type SettingsTab = "system" | "downloads" | "playback" | "integrations" | "sync" | "quickconnect" | "appearance" | "themes" | "servers" | "users" | "plugins" | "hotkeys";
 
 const TABS: { id: SettingsTab; label: string }[] = [
   { id: "system",       label: "System" },
@@ -34,6 +34,7 @@ const TABS: { id: SettingsTab; label: string }[] = [
   { id: "playback",     label: "Playback" },
   { id: "integrations", label: "Integrations" },
   { id: "sync",         label: "Sync Server" },
+  { id: "quickconnect", label: "Quick Connect" },
   { id: "appearance",   label: "Appearance" },
   { id: "themes",       label: "Themes" },
   { id: "servers",      label: "Servers" },
@@ -42,17 +43,23 @@ const TABS: { id: SettingsTab; label: string }[] = [
   { id: "hotkeys",      label: "Hotkeys" },
 ];
 
-function SideTabButton({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+const NEEDS_SYNC = "Quick Connect works only when a sync server is connected.";
+
+function SideTabButton({ label, active, onClick, disabledReason }: { label: string; active: boolean; onClick: () => void; disabledReason?: string }) {
   const [hov, setHov] = useState(false);
   return (
     <button
-      onClick={onClick}
+      // aria-disabled rather than disabled: the button still gets the mouse, so its tooltip shows
+      onClick={disabledReason ? undefined : onClick}
+      aria-disabled={disabledReason ? true : undefined}
+      title={disabledReason}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       className="text-left"
       style={{
-        padding: "10px 16px", borderRadius: 8, border: "none", cursor: "pointer",
-        background: active ? "var(--hover-bg)" : hov ? "color-mix(in srgb, var(--hover-bg) 50%, transparent)" : "transparent",
+        padding: "10px 16px", borderRadius: 8, border: "none", cursor: disabledReason ? "default" : "pointer",
+        opacity: disabledReason ? 0.4 : 1,
+        background: active ? "var(--hover-bg)" : hov && !disabledReason ? "color-mix(in srgb, var(--hover-bg) 50%, transparent)" : "transparent",
         color: active ? "var(--accent)" : "var(--text-primary)",
         fontSize: "var(--fs-primary)", fontWeight: active ? "var(--fw-emphasis)" : "var(--fw-primary)",
       }}
@@ -1992,6 +1999,7 @@ function HotkeysTab() {
 export function Settings() {
   const [tab, setTab] = useState<SettingsTab>("system");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const syncOnline = useSync((s) => s.status === "online");
 
   // Cross-tab "jump straight to this sub-tab" intent — set by the left
   // panel logo menu's "Manage Servers" entry (LeftPanel.tsx). Keyed off the
@@ -2011,7 +2019,10 @@ export function Settings() {
       <div className="flex flex-1" style={{ minHeight: 0 }}>
         <div className="flex flex-col shrink-0" style={{ width: 200, padding: 16, gap: 4, borderRight: "1px solid var(--border)" }}>
           {TABS.map((t) => (
-            <SideTabButton key={t.id} label={t.label} active={tab === t.id} onClick={() => setTab(t.id)} />
+            <SideTabButton
+              key={t.id} label={t.label} active={tab === t.id} onClick={() => setTab(t.id)}
+              disabledReason={t.id === "quickconnect" && !syncOnline ? NEEDS_SYNC : undefined}
+            />
           ))}
         </div>
         <div className="flex-1" style={{ position: "relative", minHeight: 0 }}>
@@ -2021,6 +2032,11 @@ export function Settings() {
             {tab === "playback" && <PlaybackTab />}
             {tab === "integrations" && <IntegrationsTab />}
             {tab === "sync" && <SyncServerTab />}
+            {tab === "quickconnect" && (
+              <div style={{ maxWidth: 480 }}>
+                {syncOnline ? <QuickConnectSection standalone /> : <div style={{ color: "var(--text-secondary)", fontSize: "var(--fs-secondary)" }}>{NEEDS_SYNC}</div>}
+              </div>
+            )}
             {tab === "appearance" && <AppearanceTab />}
             {tab === "themes" && <ThemesTab />}
             {tab === "servers" && <ServersTab />}

@@ -5,13 +5,14 @@ import { useSyncOptions, setSyncOption, setPrefGroup, type PrefGroup } from "../
 import { platform } from "../platform";
 import { quickConnectSettings, setQuickConnectEnabled, authorizeQuickConnect, type AuthorizeResult, type QuickConnectSettings } from "../lib/quickConnect";
 import { Section, ToggleRow } from "./SettingsParts";
-import { SecureSignInSection } from "./SecureSignIn";
+import { SecureSignInSection, SignedInAccessSection } from "./SecureSignIn";
 import { QrCode } from "../components/QrCode";
 import { jukeboxUrl, JUKEBOX_DOCS } from "../lib/jukebox";
 import { bpmAnalysisStatus, startBpmAnalysis, stopBpmAnalysis, setBpmMinConfidence, formatEta, type BpmAnalysisStatus, type BpmAnalysisStart } from "../lib/bpmAnalysis";
 
-// Settings > Sync Server: the connection, this player's name, the players the
-// engine knows, what this player keeps in sync and what the engine stores.
+// Settings > Sync Server: the connection on top, then sub-tabs: this player
+// (name, what it syncs), devices (players, who is signed in, jukebox),
+// security (secure sign-in, Quick Connect) and server (BPM analysis, data).
 // Design: docs/sync-settings.md.
 const IS_WEB = platform.kind === "web";
 const KIND_ICON: Record<RegistryDevice["kind"], typeof Laptop> = { electron: Monitor, web: Laptop, mobile: Smartphone, tv: Tv };
@@ -119,13 +120,23 @@ const QC_MESSAGES: Record<AuthorizeResult, string> = {
 };
 
 /** Sign another device in with the six-digit code it shows (a TV, for example). A server administrator switches it on and off here. */
-function QuickConnectSection() {
-  const [cfg, setCfg] = useState<QuickConnectSettings | null>(null);
+export function QuickConnectSection({ standalone = false }: { standalone?: boolean }) {
+  const [cfg, setCfg] = useState<QuickConnectSettings | null | undefined>(undefined); // undefined while loading
   const [code, setCode] = useState("");
   const [result, setResult] = useState<AuthorizeResult | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { void quickConnectSettings().then(setCfg); }, []);
-  if (!cfg || (!cfg.enabled && !cfg.canChange)) return null; // nothing to do for someone who cannot switch it on
+  if (!cfg || (!cfg.enabled && !cfg.canChange)) {
+    // nothing to do for someone who cannot switch it on; its own Settings tab says why it is empty
+    if (!standalone || cfg === undefined) return null;
+    return (
+      <Section title="Quick Connect">
+        <div style={{ color: "var(--text-secondary)", fontSize: "var(--fs-small)" }}>
+          {cfg ? "Quick Connect is switched off on this server. A server administrator can switch it on." : "Quick Connect is not available on this server."}
+        </div>
+      </Section>
+    );
+  }
   return (
     <Section title="Quick Connect">
       {cfg.canChange && (
@@ -302,7 +313,36 @@ function ClearButton({ label, onConfirm }: { label: string; onConfirm: () => voi
   );
 }
 
+type SubTab = "player" | "devices" | "security" | "server";
+const SUB_TABS: { id: SubTab; label: string }[] = [
+  { id: "player", label: "This player" },
+  { id: "devices", label: "Devices" },
+  { id: "security", label: "Security" },
+  { id: "server", label: "Server" },
+];
+let lastSubTab: SubTab = "player"; // reopening Settings returns to the sub-tab that was open
+
+function SubTabBar({ active, onSelect }: { active: SubTab; onSelect: (t: SubTab) => void }) {
+  return (
+    <div role="tablist" className="flex" style={{ gap: 4, borderBottom: "1px solid var(--border)", flexWrap: "wrap" }}>
+      {SUB_TABS.map((t) => (
+        <button
+          key={t.id} role="tab" aria-selected={active === t.id} onClick={() => onSelect(t.id)}
+          style={{
+            padding: "8px 14px", border: "none", background: "transparent", cursor: "pointer", marginBottom: -1,
+            borderBottom: `2px solid ${active === t.id ? "var(--accent)" : "transparent"}`,
+            color: active === t.id ? "var(--accent)" : "var(--text-primary)",
+            fontSize: "var(--fs-primary)", fontWeight: active === t.id ? "var(--fw-emphasis)" : "var(--fw-primary)",
+          }}
+        >{t.label}</button>
+      ))}
+    </div>
+  );
+}
+
 export function SyncServerTab() {
+  const [sub, setSub] = useState<SubTab>(lastSubTab);
+  const selectSub = (t: SubTab) => { lastSubTab = t; setSub(t); };
   const { status, syncUrl, name, registry, deviceId } = useSync();
   const opts = useSyncOptions();
   const [urlDraft, setUrlDraft] = useState("");
@@ -311,12 +351,17 @@ export function SyncServerTab() {
 
   return (
     <div className="flex flex-col" style={{ gap: 24, maxWidth: 480 }}>
-      <Section title="Connection">
-        {IS_WEB ? (
-          <div style={{ color: "var(--text-secondary)", fontSize: "var(--fs-small)" }}>
-            This web app is served by your sync server, so it is already connected. {stateText}.
+      {connected ? (
+        <div className="flex items-center" style={{ gap: 10 }}>
+          <span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: status === "online" ? "var(--accent)" : "var(--text-secondary)" }} />
+          <div className="truncate" style={{ flex: 1, minWidth: 0, color: "var(--text-primary)", fontSize: "var(--fs-secondary)" }}>
+            <span style={{ fontWeight: "var(--fw-emphasis)" }}>{stateText}</span>
+            <span style={{ color: "var(--text-secondary)" }}> · {IS_WEB ? "this web app is served by your sync server" : (syncUrl ?? "").replace(/^ws/, "http").replace(/\/sync\/?$/, "")}</span>
           </div>
-        ) : !syncUrl ? (
+          {!IS_WEB && <button style={button} onClick={() => setSyncUrl("")} title="Disconnect and forget the address on this player. Nothing local is deleted.">Leave</button>}
+        </div>
+      ) : (
+        <Section title="Connection">
           <form className="flex flex-col" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); if (urlDraft.trim()) setSyncUrl(urlDraft.trim()); }}>
             <div style={{ color: "var(--text-secondary)", fontSize: "var(--fs-small)" }}>
               Address of your Icosahedron HUB, for example https://music.example.com. It keeps your players in step.
@@ -326,81 +371,93 @@ export function SyncServerTab() {
               <button type="submit" style={button}>Join</button>
             </div>
           </form>
-        ) : (
-          <div className="flex items-center" style={{ gap: 10 }}>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="truncate" style={{ color: "var(--text-primary)", fontSize: "var(--fs-secondary)", fontWeight: "var(--fw-emphasis)" }}>{syncUrl.replace(/^ws/, "http").replace(/\/sync\/?$/, "")}</div>
-              <div style={{ color: "var(--text-secondary)", fontSize: "var(--fs-small)" }}>{stateText}</div>
-            </div>
-            <button style={button} onClick={() => setSyncUrl("")} title="Disconnect and forget the address on this player. Nothing local is deleted.">Leave</button>
-          </div>
-        )}
-      </Section>
+        </Section>
+      )}
 
       {connected && status === "online" && (
         <>
-          <Section title="This player">
-            <NameEditor key={name ?? ""} initial={name ?? ""} onSave={(n) => syncActions.rename(deviceId, n)} />
-          </Section>
+          <SubTabBar active={sub} onSelect={selectSub} />
 
-          <Section title="Registered players">
-            <div style={{ color: "var(--text-secondary)", fontSize: "var(--fs-small)" }}>
-              Every player signed in with your account. Players that stay offline for 90 days are removed automatically. Forgetting is housekeeping, not a lock-out: a player that is still signed in comes back when it connects.
-            </div>
-            {registry.map((d) => <PlayerRow key={d.deviceId} d={d} me={d.deviceId === deviceId} />)}
-          </Section>
+          {sub === "player" && (
+            <>
+            <Section title="This player">
+              <NameEditor key={name ?? ""} initial={name ?? ""} onSave={(n) => syncActions.rename(deviceId, n)} />
+            </Section>
 
-          <JukeboxSection base={IS_WEB ? location.origin : (syncUrl ?? "").replace(/^ws/, "http").replace(/\/sync\/?$/, "")} />
-
-          <Section title="What this player keeps in sync">
-            <ToggleRow
-              label="Playback and remote control"
-              description="Shares the queue and position, shows in the device list and can be controlled from other players. Off: invisible to them."
-              checked={opts.playback}
-              onChange={(v) => setSyncOption("playback", v)}
-            />
-            {(Object.keys(PREF_LABELS) as PrefGroup[]).map((g) => (
+            <Section title="What this player keeps in sync">
               <ToggleRow
-                key={g}
-                label={`Preferences: ${PREF_LABELS[g].label}`}
-                description={PREF_LABELS[g].description}
-                checked={opts.prefs[g]}
-                onChange={(v) => setPrefGroup(g, v)}
+                label="Playback and remote control"
+                description="Shares the queue and position, shows in the device list and can be controlled from other players. Off: invisible to them."
+                checked={opts.playback}
+                onChange={(v) => setSyncOption("playback", v)}
               />
-            ))}
-            <ToggleRow
-              label="BPM"
-              description="Reads and uploads BPM through the sync server."
-              checked={opts.bpm}
-              onChange={(v) => setSyncOption("bpm", v)}
-              divider={IS_WEB ? false : true}
-            />
-            {!IS_WEB && (
+              {(Object.keys(PREF_LABELS) as PrefGroup[]).map((g) => (
+                <ToggleRow
+                  key={g}
+                  label={`Preferences: ${PREF_LABELS[g].label}`}
+                  description={PREF_LABELS[g].description}
+                  checked={opts.prefs[g]}
+                  onChange={(v) => setPrefGroup(g, v)}
+                />
+              ))}
               <ToggleRow
-                label="Last.fm through the sync server"
-                description="Uses the server's Last.fm connection. Off: this player keeps its own."
-                checked={opts.lastfm}
-                onChange={(v) => setSyncOption("lastfm", v)}
-                divider={false}
+                label="BPM"
+                description="Reads and uploads BPM through the sync server."
+                checked={opts.bpm}
+                onChange={(v) => setSyncOption("bpm", v)}
+                divider={IS_WEB ? false : true}
               />
-            )}
-          </Section>
+              {!IS_WEB && (
+                <ToggleRow
+                  label="Last.fm through the sync server"
+                  description="Uses the server's Last.fm connection. Off: this player keeps its own."
+                  checked={opts.lastfm}
+                  onChange={(v) => setSyncOption("lastfm", v)}
+                  divider={false}
+                />
+              )}
+            </Section>
+            </>
+          )}
 
-          <BpmAnalysisSection />
+          {sub === "devices" && (
+            <>
+            <Section title="Players">
+              <div style={{ color: "var(--text-secondary)", fontSize: "var(--fs-small)" }}>
+                Every player signed in with your account. Players that stay offline for 90 days are removed automatically. Forgetting is housekeeping, not a lock-out: a player that is still signed in comes back when it connects.
+              </div>
+              {registry.map((d) => <PlayerRow key={d.deviceId} d={d} me={d.deviceId === deviceId} />)}
+            </Section>
 
-          <QuickConnectSection />
+            <SignedInAccessSection />
 
-          <SecureSignInSection />
+            <JukeboxSection base={IS_WEB ? location.origin : (syncUrl ?? "").replace(/^ws/, "http").replace(/\/sync\/?$/, "")} />
+            </>
+          )}
 
-          <Section title="Server data">
-            <div style={{ color: "var(--text-secondary)", fontSize: "var(--fs-small)" }}>
-              What the sync server stores for your account. Clearing does not touch anything on your players.
-            </div>
-            <div className="flex" style={{ gap: 8, flexWrap: "wrap" }}>
-              <ClearButton label="Clear stored queue" onConfirm={() => syncActions.clear({ state: true })} />
-              <ClearButton label="Clear shared preferences" onConfirm={() => syncActions.clear({ settings: true })} />
-            </div>
-          </Section>
+          {sub === "security" && (
+            <>
+            <SecureSignInSection />
+
+            <QuickConnectSection />
+            </>
+          )}
+
+          {sub === "server" && (
+            <>
+            <BpmAnalysisSection />
+
+            <Section title="Server data">
+              <div style={{ color: "var(--text-secondary)", fontSize: "var(--fs-small)" }}>
+                What the sync server stores for your account. Clearing does not touch anything on your players.
+              </div>
+              <div className="flex" style={{ gap: 8, flexWrap: "wrap" }}>
+                <ClearButton label="Clear stored queue" onConfirm={() => syncActions.clear({ state: true })} />
+                <ClearButton label="Clear shared preferences" onConfirm={() => syncActions.clear({ settings: true })} />
+              </div>
+            </Section>
+            </>
+          )}
         </>
       )}
     </div>

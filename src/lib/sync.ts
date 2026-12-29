@@ -5,6 +5,7 @@
 // restoring its saved queue would overwrite the state of the one in use).
 // Other devices don't mirror — they show the active device's now-playing in
 // the picker and can send commands or transfer playback here.
+import { randomId } from "./randomId";
 import { addApproval, removeApproval, refreshApprovals } from "./approvals";
 import { create } from "zustand";
 import { platform } from "../platform";
@@ -48,7 +49,7 @@ function loadDeviceId(): string {
   try {
     const key = identity().storageKey;
     let id = localStorage.getItem(key);
-    if (!id) { id = crypto.randomUUID(); localStorage.setItem(key, id); }
+    if (!id) { id = randomId(); localStorage.setItem(key, id); }
     return id;
   } catch { return "dev-" + Math.random().toString(36).slice(2); }
 }

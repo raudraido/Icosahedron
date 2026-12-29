@@ -64,6 +64,60 @@ function CodesBox({ codes, title }: { codes: string[]; title: string }) {
   );
 }
 
+/** Who may sign in to this account: the trusted devices and app passwords of secure sign-in. */
+export function SignedInAccessSection() {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [devices, setDevices] = useState<{ list: TrustedDevice[]; current: string | null } | null>(null);
+  const [appName, setAppName] = useState("");
+  const [appSecret, setAppSecret] = useState<{ user: string; secret: string } | null>(null);
+
+  const load = useCallback(async () => {
+    const isOn = await secureIsOn();
+    setOn(isOn);
+    if (!isOn) return;
+    const d = await listTrustedDevices();
+    if (d) setDevices({ list: d.devices, current: d.current });
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+
+  if (on === null) return null;
+
+  return (
+    <Section title="Signed-in access">
+      {!on && <div style={small}>Secure sign-in is off, so any device that knows the password can sign in. Switch it on under Security to see and remove devices here.</div>}
+      {on && devices && (
+        <>
+          <div style={small}>Devices and apps that can sign in to your account. Removing one takes its access away.</div>
+          <div className="flex flex-col" style={{ gap: 6 }}>
+            {devices.list.map((d) => {
+              const Icon = KIND_ICON[d.appPassword ? "app" : d.kind] ?? Laptop;
+              return (
+                <div key={d.id} className="flex items-center" style={{ gap: 10, border: "1px solid var(--border)", borderRadius: 8, padding: "8px 10px" }}>
+                  <Icon size={18} style={{ color: "var(--text-secondary)", flexShrink: 0 }} />
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ color: "var(--text-primary)", fontSize: "var(--fs-secondary)" }}>
+                      {d.name}{d.id === devices.current ? " (this device)" : ""}{d.appPassword ? " · app password" : ""}
+                    </div>
+                    <div style={small}>Last seen {ago(d.lastSeen)}{d.lastAddress ? ` · ${d.lastAddress}` : ""}</div>
+                  </div>
+                  <Armed label="Remove" onConfirm={async () => { await removeTrustedDevice(d.id); await load(); }} />
+                </div>
+              );
+            })}
+          </div>
+
+          <div style={{ ...small, marginTop: 6 }}>App password: for an app that cannot ask for approval (Symfonium, DSub …). Use it as the password.</div>
+          <form className="flex items-center" style={{ gap: 8 }} onSubmit={async (e) => { e.preventDefault(); const r = await createAppPassword(appName.trim() || "App password"); if (r) { setAppSecret(r); setAppName(""); await load(); } }}>
+            <input style={{ ...input, width: 200 }} placeholder="Name, e.g. Symfonium" value={appName} onChange={(e) => setAppName(e.target.value)} />
+            <button type="submit" style={button}>Create</button>
+          </form>
+          {appSecret && <CodesBox title={`User name ${appSecret.user}. Shown only now:`} codes={[appSecret.secret]} />}
+        </>
+      )}
+    </Section>
+  );
+}
+
 export function SecureSignInSection() {
   const serverUrl = useStore((s) => s.serverUrl);
   const username = useStore((s) => s.username);
@@ -74,10 +128,8 @@ export function SecureSignInSection() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [codes, setCodes] = useState<{ title: string; codes: string[] } | null>(null);
-  const [devices, setDevices] = useState<{ list: TrustedDevice[]; current: string | null } | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
-  const [appName, setAppName] = useState("");
-  const [appSecret, setAppSecret] = useState<{ user: string; secret: string } | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
   const [inviteUser_, setInviteUser] = useState("");
   const [invite, setInvite] = useState<{ user: string; code: string } | null>(null);
 
@@ -86,8 +138,6 @@ export function SecureSignInSection() {
     setOn(isOn);
     api.usersIsAdmin().then(setAdmin).catch(() => setAdmin(false));
     if (isOn) {
-      const d = await listTrustedDevices();
-      if (d) setDevices({ list: d.devices, current: d.current });
       setHistory((await signInHistory()).slice(0, 20));
     }
   }, []);
@@ -131,34 +181,8 @@ export function SecureSignInSection() {
         <div><button style={{ ...button, opacity: busy ? 0.5 : 1 }} disabled={busy} onClick={turnOn}>{busy ? "Switching on…" : "Turn on"}</button></div>
       )}
 
-      {on && devices && (
+      {on && (
         <>
-          <div style={{ ...small, marginTop: 4 }}>Trusted devices</div>
-          <div className="flex flex-col" style={{ gap: 6 }}>
-            {devices.list.map((d) => {
-              const Icon = KIND_ICON[d.appPassword ? "app" : d.kind] ?? Laptop;
-              return (
-                <div key={d.id} className="flex items-center" style={{ gap: 10, border: "1px solid var(--border)", borderRadius: 8, padding: "8px 10px" }}>
-                  <Icon size={18} style={{ color: "var(--text-secondary)", flexShrink: 0 }} />
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ color: "var(--text-primary)", fontSize: "var(--fs-secondary)" }}>
-                      {d.name}{d.id === devices.current ? " (this device)" : ""}{d.appPassword ? " · app password" : ""}
-                    </div>
-                    <div style={small}>Last seen {ago(d.lastSeen)}{d.lastAddress ? ` · ${d.lastAddress}` : ""}</div>
-                  </div>
-                  <Armed label="Remove" onConfirm={async () => { await removeTrustedDevice(d.id); await load(); }} />
-                </div>
-              );
-            })}
-          </div>
-
-          <div style={{ ...small, marginTop: 6 }}>App password: for an app that cannot ask for approval (Symfonium, DSub …). Use it as the password.</div>
-          <form className="flex items-center" style={{ gap: 8 }} onSubmit={async (e) => { e.preventDefault(); const r = await createAppPassword(appName.trim() || "App password"); if (r) { setAppSecret(r); setAppName(""); await load(); } }}>
-            <input style={{ ...input, width: 200 }} placeholder="Name, e.g. Symfonium" value={appName} onChange={(e) => setAppName(e.target.value)} />
-            <button type="submit" style={button}>Create</button>
-          </form>
-          {appSecret && <CodesBox title={`User name ${appSecret.user}. Shown only now:`} codes={[appSecret.secret]} />}
-
           <div className="flex" style={{ gap: 8, flexWrap: "wrap", marginTop: 6 }}>
             <Armed danger={false} label="New recovery codes" onConfirm={async () => { const c = await newRecoveryCodes(); if (c) setCodes({ title: "The old recovery codes no longer work. Keep these safe.", codes: c }); }} />
             {admin && <Armed label="Turn off" onConfirm={async () => { await turnOffSecure(); await load(); }} />}
@@ -177,14 +201,20 @@ export function SecureSignInSection() {
 
           {history.length > 0 && (
             <>
-              <div style={{ ...small, marginTop: 6 }}>Sign-in history</div>
-              <div className="flex flex-col" style={{ gap: 2 }}>
-                {history.map((h, i) => (
-                  <div key={i} style={small}>
-                    {ago(h.at)} · {h.device ?? "device"} · {RESULTS[h.result] ?? h.result}{h.address ? ` · ${h.address}` : ""}
-                  </div>
-                ))}
+              <div style={{ marginTop: 6 }}>
+                <button style={button} aria-expanded={showHistory} onClick={() => setShowHistory((v) => !v)}>
+                  {showHistory ? "Hide sign-in history" : "Show sign-in history"}
+                </button>
               </div>
+              {showHistory && (
+                <div className="flex flex-col" style={{ gap: 2 }}>
+                  {history.map((h, i) => (
+                    <div key={i} style={small}>
+                      {ago(h.at)} · {h.device ?? "device"} · {RESULTS[h.result] ?? h.result}{h.address ? ` · ${h.address}` : ""}
+                    </div>
+                  ))}
+                </div>
+              )}
             </>
           )}
         </>

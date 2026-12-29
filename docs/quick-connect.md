@@ -6,7 +6,7 @@ Sign a TV (or any device with an awkward keyboard) in without typing a password:
 
 1. Switch it on: a **server administrator** (a Navidrome admin account) turns on *Allow devices to sign in with a code* in **Settings → Sync Server → Quick Connect**. It is off by default. (Setting `QUICK_CONNECT=true` in the engine's environment decides instead and locks that switch.)
 2. On the TV: pick or type your server, choose *Quick Connect*. The TV shows a code.
-3. On your phone or computer, in Icosahedron: **Settings → Sync Server → Quick Connect**, enter the code, *Authorize*. The section only appears when the engine has Quick Connect on.
+3. On your phone or computer, in Icosahedron: **Settings → Sync Server → Quick Connect**, enter the code, *Authorize*. The section only appears when the engine has Quick Connect on. On the desktop and web app the same view is also under **Settings → Quick Connect**, greyed out while no sync server is connected.
 4. The TV signs in as you. Codes work for 10 minutes and once.
 
 ## Protocol

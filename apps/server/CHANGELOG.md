@@ -2,7 +2,7 @@
 
 The server is the **sync engine and the web app it serves** (one Docker image, `ghcr.io/raudraido/icosahedron-server`). Versions before 0.16.0 shared one number with the other apps (0.15.3 to 0.15.9); the full text of those releases is in the [main changelog](../../CHANGELOG.md). What each version needs and gives: [docs/compatibility.md](../../docs/compatibility.md).
 
-## Unreleased
+## 0.20.7
 - **Settings → Sync Server is split into four tabs:** *This player*, *Devices* (players, signed-in access and app passwords, jukebox), *Security* (secure sign-in, Quick Connect) and *Server* (BPM analysis, server data). The connection state is one line on top, and the sign-in history is folded away until you ask for it.
 - **Quick Connect has its own entry in Settings**, greyed out (with the reason in its tooltip) while no sync server is connected.
 - **The web app can be signed in to over plain http** (for example by the server's address on your home network): it stopped with "crypto.randomUUID is not a function".

@@ -1,6 +1,6 @@
 # Publishing the Android phone app on Google Play
 
-Status: the account exists (organization); nothing is published yet. The app stays on GitHub releases as a pre-release meanwhile. The TV app (`cloud.icosahedron.tv`) is a **separate app** with its own listing and review, done later the same way: Google TV's store only offers apps that are made for TV.
+Status: published. The phone and Android TV apps are one Google Play listing (`cloud.icosahedron.phone`), the TV build on its own release track. The APKs stay on GitHub releases too. The rest of this page is how it was set up.
 
 ## The plan
 

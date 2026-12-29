@@ -111,5 +111,6 @@ jobs:
         with:
           name: Android TV app ${{ env.RELEASE_VERSION }}
           prerelease: ${{ contains(github.ref_name, '-beta.') }}
+          make_latest: "false"   # "Latest" belongs to the desktop app (README badge and releases/latest link)
           body_path: release-notes.md
           files: apps/android-tv/Icosahedron-TV-*.apk

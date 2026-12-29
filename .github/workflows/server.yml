@@ -97,4 +97,5 @@ jobs:
         with:
           name: Server ${{ env.VERSION }}
           prerelease: ${{ contains(env.VERSION, '-beta.') }}
+          make_latest: "false"   # "Latest" belongs to the desktop app (README badge and releases/latest link)
           body_path: release-notes.md

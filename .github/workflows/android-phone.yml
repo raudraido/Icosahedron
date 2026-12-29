@@ -110,6 +110,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: Android phone app ${{ env.RELEASE_VERSION }}
-          prerelease: true   # until the app is on Google Play (a beta is one anyway)
+          prerelease: ${{ contains(github.ref_name, '-beta.') }}
+          make_latest: "false"   # "Latest" belongs to the desktop app (README badge and releases/latest link)
           body_path: release-notes.md
           files: apps/android/Icosahedron-Android-*.apk

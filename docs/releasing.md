@@ -18,13 +18,13 @@ The web app has no number of its own: it is built into the server image, so it c
 |---|---|---|---|---|---|
 | **edge** | every merge to `master` | none | build artifacts of the Actions run only | `:edge` | the developer |
 | **beta** | a candidate for the next release | `vX.Y.Z-beta.N` (`server-vX.Y.Z-beta.N`, `ios-v…`, `android-v…`) | **Pre-release** | `:beta` and `X.Y.Z-beta.N` | people who want to try early and report |
-| **stable** | the release | `vX.Y.Z` | **Latest** | `:latest`, `X.Y`, `X.Y.Z` | everyone |
+| **stable** | the release | `vX.Y.Z` | a normal release; **Latest** is always the desktop app | `:latest`, `X.Y`, `X.Y.Z` | everyone |
 
 - A beta is named after the version it is a candidate for: the first beta of 0.20.0 is `v0.20.0-beta.1`, the next `v0.20.0-beta.2`, and the release is `v0.20.0`. The number counts itself.
 - A beta puts `X.Y.Z` in the version files (the apps show `X.Y.Z`) but leaves the changelog's `## Unreleased` alone. The beta's release text is that section; the stable release then names it `## X.Y.Z`.
 - A beta never becomes `:latest` and never reaches the desktop updater (it only offers releases that are not pre-releases and are called `vX.Y.Z`), so people on stable are not touched.
 - **Beta → stable:** run the Release workflow again for the same product with channel *stable*. While a beta of the version is pending, `patch` / `minor` / `major` continue that version instead of counting on. The stable release is cut from `master` as it is then; the run's summary lists what was merged after the last beta, so merge only fixes in between.
-- Not every release needs a beta. Use one for a feature that is risky to roll out (sign-in, sync, the audio engine, a new app), skip it for small fixes. The Android phone app is a pre-release until it is on Google Play, whatever its tag.
+- Not every release needs a beta. Use one for a feature that is risky to roll out (sign-in, sync, the audio engine, a new app), skip it for small fixes.
 
 ## Branches and pull requests
 
@@ -48,7 +48,7 @@ Tick **rebuild** to release with no changes (a new build for a store, say): no `
 
 By hand it is the same: `node scripts/bump-version.mjs <product> patch [stable|beta]`, commit, `git tag <tag>`, push both.
 
-**How often:** not for every small change. Every merge to `master` already builds the apps (the artifacts are in the Actions run), so a release is for when there is something worth installing: a finished feature, a fix people wait for, or a set of small changes. Versions: `patch` for fixes and small changes, `minor` for a feature, `major` when something stops working with older parts ([compatibility.md](compatibility.md)). The Android phone app stays `0.1.x` (only the last number grows) and its releases are marked **pre-release** until it is on Google Play.
+**How often:** not for every small change. Every merge to `master` already builds the apps (the artifacts are in the Actions run), so a release is for when there is something worth installing: a finished feature, a fix people wait for, or a set of small changes. Versions: `patch` for fixes and small changes, `minor` for a feature, `major` when something stops working with older parts ([compatibility.md](compatibility.md)). The Android phone app stays `0.1.x` (only the last number grows).
 
 Release checklist: [compatibility.md](compatibility.md) lists the current versions; update it when a release changes which versions work together.
 
@@ -62,7 +62,9 @@ The Release workflow pushes the tag and starts these itself (a push made with th
 | `server-vX.Y.Z` | `server.yml` | Runs the engine's tests, publishes the Docker image as `X.Y.Z`, `X.Y` and `latest`, and creates the release with the changelog text |
 | `ios-vX.Y.Z` | `ios.yml` | Builds the unsigned `.ipa` and publishes it as a release |
 | `android-vX.Y.Z` | `android.yml` | Builds the `.apk` and publishes it as a release |
-| `android-phone-vX.Y.Z` | `android-phone.yml` | Builds the phone `.apk` and publishes it as a **pre-release** |
+| `android-phone-vX.Y.Z` | `android-phone.yml` | Builds the phone `.apk` and publishes it as a release |
+
+Only the desktop release takes GitHub's **Latest** mark; the other workflows set `make_latest: "false"`.
 
 (A `-beta.N` tag does the same in each row, but the release is a **pre-release**.)
 

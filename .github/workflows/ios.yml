@@ -93,5 +93,6 @@ jobs:
         with:
           name: iOS app ${{ env.RELEASE_VERSION }}
           prerelease: ${{ contains(github.ref_name, '-beta.') }}
+          make_latest: "false"   # "Latest" belongs to the desktop app (README badge and releases/latest link)
           body_path: release-notes.md
           files: apps/ios/Icosahedron-*-unsigned.ipa

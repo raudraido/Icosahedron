@@ -232,6 +232,8 @@ struct SecureSignInSettings: View {
     @State private var codes: CodesSheet?
     @State private var appName = ""
     @State private var inviteName = ""
+    @State private var renaming: SyncModel.RegistryDevice?
+    @State private var renameDraft = ""
 
     struct CodesSheet: Identifiable {
         let id = UUID()
@@ -241,6 +243,18 @@ struct SecureSignInSettings: View {
 
     var body: some View {
         List {
+            if app.sync.status == "online" {
+                Section {
+                    ForEach(app.sync.registry) { d in
+                        row(d, app.sync)
+                    }
+                } header: {
+                    Text("Registered players")
+                } footer: {
+                    Text("Every player signed in with your account. Players that stay offline for 90 days are removed automatically. Forgetting is housekeeping, not a lock-out: a player that is still signed in comes back when it connects.")
+                }
+            }
+
             if let on {
                 Section {
                     Text(on
@@ -299,9 +313,18 @@ struct SecureSignInSettings: View {
                 }
             }
         }
-        .navigationTitle("Secure sign-in")
+        .navigationTitle("Devices and security")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
+        .alert("Rename", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField("Name", text: $renameDraft)
+            Button("Save") {
+                let n = renameDraft.trimmingCharacters(in: .whitespaces)
+                if let d = renaming, !n.isEmpty { app.sync.rename(d.id, to: n) }
+                renaming = nil
+            }
+            Button("Cancel", role: .cancel) { renaming = nil }
+        }
         .alert("Turn on secure sign-in?", isPresented: $confirmOn) {
             Button("Turn on") { Task { await turnOn() } }
             Button("Cancel", role: .cancel) {}
@@ -324,6 +347,39 @@ struct SecureSignInSettings: View {
                 .navigationTitle("Keep these safe")
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { codes = nil } } }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ d: SyncModel.RegistryDevice, _ sync: SyncModel) -> some View {
+        let me = d.id == sync.deviceId
+        HStack(spacing: 12) {
+            Image(systemName: icon(d.kind)).font(.title3)
+                .foregroundStyle(d.online ? Theme.accent : Color.secondary).frame(width: 28)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(d.name + (me ? " " + String(localized: "(this phone)") : "")).lineLimit(1)
+                if d.online {
+                    Text("Online").font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Text(String(localized: "Last seen") + " " + d.lastSeen.formatted(.relative(presentation: .named)))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .swipeActions(edge: .trailing) {
+            if !d.online {
+                Button("Forget", role: .destructive) { sync.forget(d.id) }
+            }
+            Button("Rename") { renameDraft = d.name; renaming = d }.tint(.blue)
+        }
+    }
+
+    private func icon(_ kind: String) -> String {
+        switch kind {
+        case "mobile": return "iphone"
+        case "tv": return "tv"
+        case "electron": return "desktopcomputer"
+        default: return "laptopcomputer"
         }
     }
 

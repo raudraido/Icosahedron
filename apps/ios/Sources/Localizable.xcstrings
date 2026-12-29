@@ -2550,6 +2550,76 @@
           }
         }
       }
+    },
+    "Settings": {
+      "localizations": {
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seaded"
+          }
+        }
+      }
+    },
+    "Devices and security": {
+      "localizations": {
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seadmed ja turvalisus"
+          }
+        }
+      }
+    },
+    "Scrobbling": {
+      "localizations": {
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skrobbimine"
+          }
+        }
+      }
+    },
+    "Lyrics and lists": {
+      "localizations": {
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sõnad ja nimekirjad"
+          }
+        }
+      }
+    },
+    "Version %@": {
+      "localizations": {
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versioon %@"
+          }
+        }
+      }
+    },
+    "Quick Connect works only when a sync server is connected.": {
+      "localizations": {
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiirühendus töötab ainult siis, kui sünkroonimisserver on ühendatud."
+          }
+        }
+      }
+    },
+    "Quick Connect is switched off on this server. A server administrator can switch it on.": {
+      "localizations": {
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiirühendus on selles serveris välja lülitatud. Serveri administraator saab selle sisse lülitada."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

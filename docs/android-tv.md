@@ -14,6 +14,10 @@ With secure sign-in on, Quick Connect gives the TV its own trusted device (not y
 
 Not yet: controlling other devices from the TV, lyrics, offline, translations (English only).
 
+## Install
+
+Search for **Icosahedron** in the Play Store on the TV ([store page](https://play.google.com/store/apps/details?id=cloud.icosahedron.phone)). It is the same listing as the phone app. If you have a sideloaded copy, uninstall it first.
+
 ## Install (sideload)
 
 The APK is attached to every release (`Icosahedron-TV-<version>.apk`).

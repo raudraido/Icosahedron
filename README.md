@@ -13,6 +13,7 @@
   <a href="https://github.com/raudraido/Icosahedron/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/raudraido/Icosahedron?label=desktop&color=f0766e"></a>
   <a href="https://github.com/raudraido/Icosahedron/pkgs/container/icosahedron-server"><img alt="Docker image" src="https://img.shields.io/badge/docker-icosahedron--server-2496ed?logo=docker&logoColor=white"></a>
   <a href="https://github.com/raudraido/Icosahedron/actions"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/raudraido/Icosahedron/server.yml?label=CI"></a>
+  <a href="https://play.google.com/store/apps/details?id=cloud.icosahedron.phone"><img alt="Get it on Google Play" src="https://img.shields.io/badge/Google%20Play-phone%20%26%20TV-34a853?logo=googleplay&logoColor=white"></a>
   <a href="LICENSE"><img alt="License: GPLv3" src="https://img.shields.io/badge/license-GPLv3-blue"></a>
 </p>
 
@@ -63,8 +64,8 @@ Every product has its own version, its own release and its own changelog. Pick y
 | **Desktop app** | Linux (AppImage, `.deb`), Windows | [Releases](https://github.com/raudraido/Icosahedron/releases?q=%22Desktop+app%22) | [desktop.md](docs/desktop.md) | [CHANGELOG.md](CHANGELOG.md) |
 | **Icosahedron HUB** (sync server and web app) | Docker (amd64, arm64) | `ghcr.io/raudraido/icosahedron-server` | [deploy-server.md](docs/deploy-server.md) | [apps/server](apps/server/CHANGELOG.md) |
 | **iOS app** | iPhone, iPad | unsigned `.ipa` in [Releases](https://github.com/raudraido/Icosahedron/releases?q=%22iOS+app%22), signed with SideStore / AltStore | [ios.md](docs/ios.md) | [apps/ios](apps/ios/CHANGELOG.md) |
-| **Android phone app** | phones, tablets, Android Auto | `.apk` in [Releases](https://github.com/raudraido/Icosahedron/releases?q=%22Android+phone%22) | [android.md](docs/android.md) | [apps/android](apps/android/CHANGELOG.md) |
-| **Android TV app** | Google TV, Android TV | `.apk` in [Releases](https://github.com/raudraido/Icosahedron/releases?q=%22Android+TV%22) | [android-tv.md](docs/android-tv.md) | [apps/android-tv](apps/android-tv/CHANGELOG.md) |
+| **Android phone app** | phones, tablets, Android Auto | [Google Play](https://play.google.com/store/apps/details?id=cloud.icosahedron.phone), or `.apk` in [Releases](https://github.com/raudraido/Icosahedron/releases?q=%22Android+phone%22) | [android.md](docs/android.md) | [apps/android](apps/android/CHANGELOG.md) |
+| **Android TV app** | Google TV, Android TV | [Google Play](https://play.google.com/store/apps/details?id=cloud.icosahedron.phone) on the TV, or `.apk` in [Releases](https://github.com/raudraido/Icosahedron/releases?q=%22Android+TV%22) | [android-tv.md](docs/android-tv.md) | [apps/android-tv](apps/android-tv/CHANGELOG.md) |
 
 **Channels.** *Stable* releases are what you want. *Beta* releases (marked **Pre-release**, version `X.Y.Z-beta.N`, Docker tag `:beta`) come first, for people who want to try a change early and report what breaks. *Edge* is every build of `master` (Docker tag `:edge`). Details: [docs/releasing.md](docs/releasing.md). Which versions work together: [docs/compatibility.md](docs/compatibility.md) — rule of thumb, **update the server first**.
 
@@ -102,7 +103,7 @@ Open `http://<host>:8080`, sign in with your Navidrome account. Details, environ
 
 **Desktop app:** download a build from the [Releases](https://github.com/raudraido/Icosahedron/releases) page (AppImage / `.deb` for Linux, `.exe` for Windows), or build it yourself — see below. To sync, press the *devices* button next to the cast button and enter your engine's address.
 
-**Android phone app:** open `Icosahedron-Android-<version>.apk` from a release on the phone, see [docs/android.md](docs/android.md). **Android TV app:** sideload the APK from a release, see [docs/android-tv.md](docs/android-tv.md).
+**Android phone and TV apps:** install [Icosahedron from Google Play](https://play.google.com/store/apps/details?id=cloud.icosahedron.phone); on a TV, search for *Icosahedron* in its Play Store. The APKs are also attached to the releases, see [docs/android.md](docs/android.md) and [docs/android-tv.md](docs/android-tv.md).
 
 **iOS app:** download the unsigned `.ipa` from a release and sign it for your device with AltStore, SideStore, Sideloadly or iloader — see [docs/ios.md](docs/ios.md).
 
@@ -118,7 +119,7 @@ Start at the [documentation index](docs/README.md). The most useful pages:
 
 ## Project status
 
-Icosahedron is built and used daily by its author, and released in the open. Expect fast changes: the version numbers are `0.x`, and a *minor* bump can add features that need a newer server. The Android phone app is a pre-release until it is on Google Play; CarPlay is a skeleton that has not been run yet. Found a bug or have an idea? [Open an issue](https://github.com/raudraido/Icosahedron/issues/new/choose) — and say which product and version.
+Icosahedron is built and used daily by its author, and released in the open. Expect fast changes: the version numbers are `0.x`, and a *minor* bump can add features that need a newer server. The Android phone and TV apps are on Google Play; CarPlay is a skeleton that has not been run yet. Found a bug or have an idea? [Open an issue](https://github.com/raudraido/Icosahedron/issues/new/choose) — and say which product and version.
 
 ## Contributing
 

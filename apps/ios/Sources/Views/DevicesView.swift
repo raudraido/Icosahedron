@@ -80,3 +80,17 @@ struct DeviceRow: View {
         }
     }
 }
+
+/// The user's devices from the sync hub, with remote controls and "play here" (the player's device sheet).
+struct DevicesList: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        let sync = app.sync
+        if sync.status != "online" {
+            Text(sync.status == "connecting" ? String(localized: "Connecting…") : String(localized: "Sync server not reachable"))
+                .foregroundStyle(.secondary)
+        }
+        ForEach(sync.devices) { d in DeviceRow(d: d) }
+    }
+}

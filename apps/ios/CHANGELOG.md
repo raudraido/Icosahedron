@@ -1,5 +1,9 @@
 # iOS app changelog
 
+## Unreleased
+- **Settings is a short list of pages** instead of one long screen, and the rows show where things stand (quality, equalizer, cache used, sync, scrobbling). *Sync Server*, *Devices and security* (players, trusted devices, app passwords, secure sign-in) and *Scrobbling* (Last.fm and ListenBrainz) each have their own page. The device list that repeated the *Devices* tab is gone.
+- **Quick Connect is at the top of Settings**, greyed out while the sync server is not connected.
+
 ## 0.2.25
 - **Home: the clock and battery stay readable.** What scrolls under the status bar is now blurred.
 - **AirPlay suggestions:** the app tells iOS that it plays long-form audio, so iOS can suggest a nearby AirPlay speaker you often use (it may also switch to it by itself).

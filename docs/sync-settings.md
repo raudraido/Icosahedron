@@ -4,7 +4,7 @@ What every player's **Settings → Sync Server** section does. The engine side (
 
 ## Sections
 
-On the desktop and web app the screen has a connection line on top and four sub-tabs under it, shown while the HUB is connected. iOS still shows its sections in one list.
+On the desktop and web app the screen has a connection line on top and four sub-tabs under it, shown while the HUB is connected. iOS has them as separate pages of its Settings: **Sync Server** (connection, this phone, what to sync, server data), **Devices and security** (registered players, secure sign-in) and **Quick Connect**.
 
 **Connection** (above the sub-tabs): the engine's address (desktop and iOS; the web app is the engine's own site) and the state (online / connecting / offline). *Join* and *Leave*: leaving disconnects and forgets the address on this device; nothing local is deleted.
 

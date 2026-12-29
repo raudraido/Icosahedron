@@ -3,6 +3,7 @@
 // proxy), audio is an <audio> element, profiles live in localStorage. Features
 // that need a native host (cast, EQ, BPM, Last.fm, update) answer with inert
 // defaults so the shared UI still works.
+import { randomId } from "../lib/randomId";
 import { SubsonicClient } from "../lib/subsonic/client";
 import type { AudioEventPayload } from "../lib/api";
 import type { Platform, Unsubscribe } from "./index";
@@ -235,7 +236,7 @@ export function createWebPlatform(): Platform {
       const d = readData();
       const existing = a.id ? d.servers.find((s) => s.id === a.id) : undefined;
       const p: StoredProfile = {
-        id: existing?.id ?? crypto.randomUUID(), name: a.name || location.host, url: ORIGIN(),
+        id: existing?.id ?? randomId(), name: a.name || location.host, url: ORIGIN(),
         username: a.username, password: a.password || existing?.password || "",
         musicFolderIds: existing?.musicFolderIds ?? [], musicFolderNames: existing?.musicFolderNames ?? [],
       };

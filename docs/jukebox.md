@@ -17,7 +17,7 @@ Every jukebox has its own address: put a name after `player=`, for example `http
 
 ## Name it
 
-A new jukebox is called **Jukebox**. Click **Rename** under the cover on the screen (or rename it in **Settings → Sync Server → Registered players** from any other device) to call it *Kitchen*, *Garage* or *Living room TV*. The server remembers the name, so it stays after the page is reloaded, and you can tell several jukeboxes apart in the devices list.
+A new jukebox is called **Jukebox**. Click **Rename** under the cover on the screen (or rename it in **Settings → Sync Server → Devices → Players** from any other device) to call it *Kitchen*, *Garage* or *Living room TV*. The server remembers the name, so it stays after the page is reloaded, and you can tell several jukeboxes apart in the devices list.
 
 ## Controlling it
 

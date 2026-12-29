@@ -17,6 +17,8 @@ Needs Android 8.0 (API 26) or newer.
 
 ## Install
 
+The easiest way is [Google Play](https://play.google.com/store/apps/details?id=cloud.icosahedron.phone). The APK from GitHub is the other way; the two are signed differently, so uninstall one before installing the other.
+
 Every `android-phone-vX.Y.Z` release has `Icosahedron-Android-X.Y.Z.apk`. Open it on the phone (allow installing from your browser or files app once). Without a fixed signing key (the `ANDROID_KEYSTORE_*` secrets, the same as for the TV app) an update needs the old app uninstalled first.
 
 ## Build and test with Android Studio
@@ -46,10 +48,10 @@ The data, player and sync layers are the same as the TV app's, with the phone as
 
 The app is a media app for Android Auto: the browse tree (Recently played, Playlists, Albums, Artists, Random mix), search and the player come from `PlaybackService` (a Media3 `MediaLibraryService`), so the car screen, Bluetooth controls and the Assistant all use the same library.
 
-Because the app is installed from an APK and not from Google Play, Android Auto hides it until you allow it: on the phone open **Settings → Connected devices → Connection preferences → Android Auto**, tap the version number ten times to switch on developer settings, then in the three-dot menu **Developer settings** switch on **Unknown sources**.
+Installed from Google Play, the app needs nothing more. Installed from the APK, Android Auto hides it until you allow it: on the phone open **Settings → Connected devices → Connection preferences → Android Auto**, tap the version number ten times to switch on developer settings, then in the three-dot menu **Developer settings** switch on **Unknown sources**.
 
 Without a car: install the **Android Auto Desktop Head Unit** (Android Studio → SDK Manager → SDK Tools → *Android Auto Desktop Head Unit Emulator*), start *Head unit server* in Android Auto's developer settings on the phone and run `desktop-head-unit` on the computer with the phone connected over USB.
 
-## Google Play (not published yet)
+## Google Play
 
-The app is installed from a GitHub release for now. The plan, the upload key, the store texts, the forms and the demo server for the reviewers are in [google-play.md](google-play.md); the privacy policy is [privacy.md](privacy.md). The Play version is signed differently from the GitHub APK (a user has to uninstall one to install the other).
+The app is published as [Icosahedron on Google Play](https://play.google.com/store/apps/details?id=cloud.icosahedron.phone), one listing for phones and Android TV. The upload key, the store texts, the forms and the demo server for the reviewers are in [google-play.md](google-play.md); the privacy policy is [privacy.md](privacy.md).

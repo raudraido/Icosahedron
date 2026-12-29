@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.21.8
 - **Settings → Sync Server is split into four tabs:** *This player*, *Devices* (players, signed-in access and app passwords, jukebox), *Security* (secure sign-in, Quick Connect) and *Server* (BPM analysis, server data). The connection state is one line on top, and the sign-in history is folded away until you ask for it.
 - **Quick Connect has its own entry in Settings**, greyed out (with the reason in its tooltip) while no sync server is connected.
 

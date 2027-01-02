@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.21.12
 - **All songs of an artist:** a button next to Play on the artist page opens every song of the artist (also features and compilations, the same list Play plays) in a song table you can sort and search.
 
 ## 0.21.11

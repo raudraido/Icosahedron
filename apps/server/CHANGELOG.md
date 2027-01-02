@@ -2,6 +2,10 @@
 
 The server is the **sync engine and the web app it serves** (one Docker image, `ghcr.io/raudraido/icosahedron-server`). Versions before 0.16.0 shared one number with the other apps (0.15.3 to 0.15.9); the full text of those releases is in the [main changelog](../../CHANGELOG.md). What each version needs and gives: [docs/compatibility.md](../../docs/compatibility.md).
 
+## Unreleased
+- **Recently Played shows the playing song once:** on a longer play it appeared twice, as the playing row and again as the newest history entry.
+- **Web: Get Info from a song on Now Playing** dims and centres on the whole window, not only the middle column.
+
 ## 0.20.9
 - **A long album on Now Playing stays compact:** *Show more* under *From This Album* opens a list of 20 songs that scrolls by itself, starting at the playing one, instead of stretching the page.
 - **Signing in while Navidrome is down** no longer answers "wrong user name or password": the server says it cannot reach Navidrome.

@@ -488,6 +488,8 @@ let lbSubmittedId: string | null = null;
 // the moment it counted. Set by the "now playing" call at the start of each song (0 until the first one).
 let playStartedSec = 0;
 const listenTime = () => playStartedSec || Math.floor(Date.now() / 1000);
+/** When the playing song started, as reported with its scrobble; 0 before anything has played. */
+export const currentPlayStartedSec = () => playStartedSec;
 function submitListenBrainz(meta: { title: string; artist: string; album: string; duration: number }) {
   listenBrainz.scrobble(meta, listenTime())
     .then(() => queryClient.invalidateQueries({ queryKey: ["listenbrainz-history"] }))

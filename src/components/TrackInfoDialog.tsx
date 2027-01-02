@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Track, fmtDuration, api } from "../lib/api";
 import { useStore } from "../store";
@@ -101,7 +102,9 @@ export function TrackInfoDialog({ track, onClose }: Props) {
   const detectedBpm = useStore((s) => s.bpmCache[track.id]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  return (
+  // Portal onto <body>, as ContextMenu and PromptDialog do: inside a scrolled page, `position: fixed` is held
+  // to that page, and only the middle column would be dimmed.
+  return createPortal(
     <div
       onClick={onClose}
       style={{
@@ -157,6 +160,7 @@ export function TrackInfoDialog({ track, onClose }: Props) {
         <ScrollThumb scrollRef={scrollRef} />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

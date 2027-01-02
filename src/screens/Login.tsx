@@ -68,6 +68,7 @@ const FAILED: Record<string, string> = {
   rate: "Too many attempts. Wait a few minutes and try again.",
   busy: "There are already several sign-in requests open for this account. Wait for them to expire or answer them.",
   offline: "Could not reach the server.",
+  unreachable: "The server is up, but it cannot reach Navidrome. Try again when Navidrome is running.",
   denied: "The sign-in was denied.",
   expired: "Nobody answered in time.",
   gone: "That request is no longer open.",

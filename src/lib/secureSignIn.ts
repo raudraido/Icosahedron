@@ -41,13 +41,14 @@ async function post(base: string, path: string, body: unknown): Promise<{ status
 
 export type RequestResult =
   | { ok: true; id: string; secret: string; number: number; expiresIn: number }
-  | { ok: false; reason: "wrong" | "no_trusted_device" | "rate" | "busy" | "offline" | "not_required" | "error" };
+  | { ok: false; reason: "wrong" | "no_trusted_device" | "rate" | "busy" | "offline" | "unreachable" | "not_required" | "error" };
 
 export async function requestSignIn(base: string, user: string, password: string): Promise<RequestResult> {
   const r = await post(base, "/device/request", { user, password, device: describeThisDevice() });
   if (r.status === 200) return { ok: true, id: r.json.id, secret: r.json.secret, number: r.json.number, expiresIn: r.json.expiresIn };
   if (r.status === 0) return { ok: false, reason: "offline" };
   if (r.status === 401) return { ok: false, reason: "wrong" };
+  if (r.status === 503) return { ok: false, reason: "unreachable" };
   if (r.status === 409) return { ok: false, reason: r.json?.error === "no_trusted_device" ? "no_trusted_device" : "not_required" };
   if (r.status === 429) return { ok: false, reason: r.json?.error?.includes("open") ? "busy" : "rate" };
   return { ok: false, reason: "error" };
@@ -72,12 +73,13 @@ export async function pollSignIn(base: string, id: string, secret: string): Prom
 }
 
 /** A recovery code, or an invite from the administrator, instead of an approval. */
-export async function signInWithCode(base: string, user: string, password: string, code: string): Promise<{ ok: true; granted: Granted } | { ok: false; reason: "wrong" | "rate" | "offline" | "error" }> {
+export async function signInWithCode(base: string, user: string, password: string, code: string): Promise<{ ok: true; granted: Granted } | { ok: false; reason: "wrong" | "rate" | "offline" | "unreachable" | "error" }> {
   for (const path of ["/device/recover", "/device/redeem"]) {
     const r = await post(base, path, { user, password, code, device: describeThisDevice() });
     if (r.status === 200) return { ok: true, granted: { user: r.json.cred?.u ?? user, secret: r.json.secret, recoveryCodes: r.json.recoveryCodes } };
     if (r.status === 0) return { ok: false, reason: "offline" };
     if (r.status === 429) return { ok: false, reason: "rate" };
+    if (r.status === 503) return { ok: false, reason: "unreachable" };
     if (r.status !== 401) return { ok: false, reason: "error" };
   }
   return { ok: false, reason: "wrong" };

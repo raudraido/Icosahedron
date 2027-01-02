@@ -1,7 +1,7 @@
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, nativeTheme, protocol, screen, shell, Tray } from "electron";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { SubsonicClient } from "../../src/lib/subsonic/client";
+import { SubsonicClient, offlineReason } from "../../src/lib/subsonic/client";
 import { AudioEngineClient } from "./audioEngine";
 import { CastManager } from "./castManager";
 import { CALIBRATION_SECONDS } from "./castCalibration";
@@ -363,12 +363,12 @@ function registerIpcHandlers(): void {
       await c.ping();
       client = c;
       return { url: creds.url, username: creds.username };
-    } catch {
+    } catch (e) {
       // The server cannot be reached (no network, or it is down). With downloads on this computer the app opens
-      // anyway, offline: the Downloads screen plays them from the computer; "try again" reloads when the server is back.
+      // anyway, offline: the Downloads screen plays them from the computer; the renderer keeps asking until the server is back.
       if ((await downloads.state()).ids.length > 0) {
         client = c;
-        return { url: creds.url, username: creds.username, offline: true };
+        return { url: creds.url, username: creds.username, offline: true, reason: offlineReason(e) };
       }
       return null;
     }

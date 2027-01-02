@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import { useStore } from "../store";
 import { api, Track, TourEvent, TrackFullInfo } from "../lib/api";
 import { fmtDuration } from "../lib/api";
@@ -8,12 +9,15 @@ import { CoverZoomOverlay } from "../components/CoverZoomOverlay";
 import { Icon } from "../components/Icon";
 import { FAVORITE_PINK, PLAY_ICON_DARK } from "../lib/theme";
 import { ScrollThumb } from "../components/ScrollThumb";
+import { useSongMenu } from "../components/useSongMenu";
 
 // Ported from now_playing.qml / now_playing_info.py — the rich "Now Playing"
 // info page (track hero, from-this-album, most-played-by-artist, about-the-
 // artist, on-tour). See UI_MANIFEST.md.
 
 const ALBUM_SHOW_N  = 5;
+const ALBUM_OPEN_N  = 20; // rows in sight when opened; a longer album scrolls inside the card
+const ALBUM_ROW_H   = 34;
 const TOUR_LIMIT    = 5;
 const BIO_TRUNCATE  = 240;
 const LS_BIT_ENABLED = "bandsintown_enabled";
@@ -254,6 +258,7 @@ function AlbumTracksCard({ track, active }: { track: Track; active: boolean }) {
   const navigateTo = useStore((s) => s.navigateTo);
   const [tracks, setTracks] = useState<Track[] | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const { openMenu, menu } = useSongMenu((id, starred) => setTracks((l) => l && l.map((t) => (t.id === id ? { ...t, starred } : t))));
 
   useDeferredKeyEffect(active, track.album_id ?? "", () => {
     setTracks(null);
@@ -303,17 +308,29 @@ function AlbumTracksCard({ track, active }: { track: Track; active: boolean }) {
       ) : sorted.length === 0 ? null : (
         <>
           <div style={{ height: 1, background: "var(--border)", margin: "8px 0 4px" }} />
-          {sorted.map((t, i) => {
-            if (!(showAll || (i >= start && i < end))) return null;
-            const isCurrent = t.id === track.id;
-            return (
-              <AlbumTrackRow
-                key={t.id} track={t} num={String(t.track_number || i + 1)}
-                isCurrent={isCurrent}
-                onClick={() => playTrack(t, sorted)}
-              />
-            );
-          })}
+          {showAll ? (
+            <AlbumTrackScroller
+              count={sorted.length} startAt={currentIdx}
+              row={(i) => {
+                const t = sorted[i];
+                return (
+                  <AlbumTrackRow
+                    key={t.id} track={t} num={String(t.track_number || i + 1)}
+                    isCurrent={t.id === track.id}
+                    onClick={() => playTrack(t, sorted)}
+                    onContextMenu={(e) => openMenu(e, t, sorted)}
+                  />
+                );
+              }}
+            />
+          ) : sorted.slice(start, end).map((t, i) => (
+            <AlbumTrackRow
+              key={t.id} track={t} num={String(t.track_number || start + i + 1)}
+              isCurrent={t.id === track.id}
+              onClick={() => playTrack(t, sorted)}
+              onContextMenu={(e) => openMenu(e, t, sorted)}
+            />
+          ))}
           {end - start < sorted.length && (
             <button
               onClick={() => setShowAll((v) => !v)}
@@ -324,19 +341,38 @@ function AlbumTracksCard({ track, active }: { track: Track; active: boolean }) {
           )}
         </>
       )}
+      {menu}
     </Card>
   );
 }
 
-function AlbumTrackRow({ track, num, isCurrent, onClick }: { track: Track; num: string; isCurrent: boolean; onClick: () => void }) {
+/** The whole album in a box of its own height. Only the rows in sight are drawn: an album can have thousands. */
+function AlbumTrackScroller({ count, startAt, row }: { count: number; startAt: number; row: (i: number) => React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const rows = useVirtualizer({ count, getScrollElement: () => ref.current, estimateSize: () => ALBUM_ROW_H, overscan: 6 });
+  // opens with the playing song in the middle
+  useEffect(() => { if (startAt > 0) rows.scrollToIndex(startAt, { align: "center" }); }, []);
+  return (
+    <div ref={ref} style={{ maxHeight: ALBUM_OPEN_N * ALBUM_ROW_H, overflowY: "auto", overscrollBehavior: "contain" }}>
+      <div style={{ height: rows.getTotalSize(), position: "relative" }}>
+        {rows.getVirtualItems().map((v) => (
+          <div key={v.key} style={{ position: "absolute", top: 0, left: 0, right: 0, transform: `translateY(${v.start}px)` }}>{row(v.index)}</div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AlbumTrackRow({ track, num, isCurrent, onClick, onContextMenu }: { track: Track; num: string; isCurrent: boolean; onClick: () => void; onContextMenu: (e: React.MouseEvent) => void }) {
   const [hov, setHov] = useState(false);
   return (
     <div
       onClick={onClick}
+      onContextMenu={onContextMenu}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       className="flex items-center"
-      style={{ height: 34, borderRadius: 4, cursor: "pointer", background: hov ? "var(--hover-bg)" : "transparent", padding: "0 8px 0 6px", gap: 6 }}
+      style={{ height: ALBUM_ROW_H, borderRadius: 4, cursor: "pointer", background: hov ? "var(--hover-bg)" : "transparent", padding: "0 8px 0 6px", gap: 6 }}
     >
       <span style={{ width: 22, textAlign: "center", color: isCurrent ? "var(--accent)" : "var(--text-secondary)", fontWeight: isCurrent ? "var(--fw-emphasis)" : "var(--fw-secondary)", fontSize: "var(--fs-secondary)" }}>{num}</span>
       <span className="truncate" style={{ flex: 1, color: isCurrent || hov ? "var(--accent)" : "var(--text-secondary)", fontWeight: isCurrent ? "var(--fw-emphasis)" : "var(--fw-secondary)", fontSize: "var(--fs-secondary)" }}>{track.title}</span>
@@ -355,6 +391,7 @@ function TopSongsCard({ pages, pageIdx, onNav, currentTrackId, active }: {
   const [tracks, setTracks] = useState<Track[] | null>(null);
   const genRef = useRef(0);
   const name = pages[pageIdx]?.name ?? "";
+  const { openMenu, menu } = useSongMenu((id, starred) => setTracks((l) => l && l.map((t) => (t.id === id ? { ...t, starred } : t))));
 
   useDeferredKeyEffect(active, `${pageIdx}:${name}`, () => {
     const gen = ++genRef.current;
@@ -388,20 +425,22 @@ function TopSongsCard({ pages, pageIdx, onNav, currentTrackId, active }: {
         <>
           <div style={{ height: 1, background: "var(--border)", margin: "8px 0 4px" }} />
           {tracks.map((t, i) => (
-            <TopSongRow key={t.id + i} track={t} index={i} isCurrent={t.id === currentTrackId} onClick={() => playTrack(t, tracks)} />
+            <TopSongRow key={t.id + i} track={t} index={i} isCurrent={t.id === currentTrackId} onClick={() => playTrack(t, tracks)} onContextMenu={(e) => openMenu(e, t, tracks)} />
           ))}
           <p style={{ color: "var(--text-secondary)", fontSize: 10, marginTop: 4 }}>Top tracks from {name} via Last.fm</p>
         </>
       )}
+      {menu}
     </Card>
   );
 }
 
-function TopSongRow({ track, index, isCurrent, onClick }: { track: Track; index: number; isCurrent: boolean; onClick: () => void }) {
+function TopSongRow({ track, index, isCurrent, onClick, onContextMenu }: { track: Track; index: number; isCurrent: boolean; onClick: () => void; onContextMenu: (e: React.MouseEvent) => void }) {
   const [hov, setHov] = useState(false);
   return (
     <div
       onClick={onClick}
+      onContextMenu={onContextMenu}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       className="flex items-center"

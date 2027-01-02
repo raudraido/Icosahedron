@@ -43,10 +43,21 @@ export async function verifySubsonic(baseUrl, cred, fetchImpl = fetch) {
   }
 }
 
-/** Whether a user name and password are right (the same salted-token ping the apps use). */
+/**
+ * Whether a user name and password are right (the same salted-token ping the apps use).
+ * null: Navidrome gave no answer, so nothing is known about the password.
+ */
 export async function verifyPassword(baseUrl, user, password, fetchImpl = fetch) {
   const salt = randomBytes(6).toString("hex");
-  return verifySubsonic(baseUrl, { u: user, t: createHash("md5").update(password + salt, "utf8").digest("hex"), s: salt }, fetchImpl);
+  const q = new URLSearchParams({ u: user, t: createHash("md5").update(password + salt, "utf8").digest("hex"), s: salt, v: API_VERSION, c: "IcosahedronSync", f: "json" });
+  try {
+    const res = await fetchImpl(`${baseUrl}/rest/ping?${q}`, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return null;
+    const status = (await res.json())?.["subsonic-response"]?.status;
+    return status ? status === "ok" : null;
+  } catch {
+    return null;
+  }
 }
 
 /**

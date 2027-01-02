@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- **A long album on Now Playing stays compact:** *Show more* under *From This Album* opens a list of 20 songs that scrolls by itself, starting at the playing one, instead of stretching the page.
+- **Right-click a song on Now Playing** (*From This Album* and *Most Played by*) for the usual menu: queue, playlist, radio, favorites and so on.
+- **Offline mode ends by itself** when the server answers again, without interrupting the music, and the bar says what is wrong: server not reachable, Navidrome not reachable behind it, or the sign-in refused.
+- **Signing in while Navidrome is down** no longer says the password is wrong (needs the server update).
+
 ## 0.21.9
 - **Adding songs to a playlist works again with secure sign-in on**, and so do removing songs and reordering them. The server turned these requests away and the app said nothing.
 - **On Tour names Ticketmaster** on the Now Playing screen too, where it still said Bandsintown, and a show without a venue name reads "TBA" in the artist info panel instead of an empty line.

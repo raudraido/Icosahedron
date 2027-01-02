@@ -47,6 +47,9 @@ interface AppStore {
   connected: boolean;
   /** Opened without the server (it could not be reached) with downloads on this computer: only they play. */
   offline: boolean;
+  offlineReason: "signin" | "backend" | "network";
+  /** While offline: asks the server again, and goes back online without a reload (the music plays on). */
+  retryOnline: () => Promise<boolean>;
   serverUrl: string;
   username: string;
   connect: (url: string, user: string, pass: string, remember: boolean) => Promise<void>;
@@ -735,6 +738,13 @@ function loadPlaybackSpeed(): number {
 export const useStore = create<AppStore>((set, get) => ({
   connected: false,
   offline: false,
+  offlineReason: "network",
+  retryOnline: async () => {
+    const result = await api.tryAutoConnectSaved().catch(() => null);
+    if (!result) return false;
+    useStore.setState(result.offline ? { offlineReason: result.reason ?? "network" } : { offline: false });
+    return !result.offline;
+  },
   serverUrl: "",
   username: "",
   coverUrl: () => "",
@@ -1766,6 +1776,7 @@ export async function tryAutoConnect() {
   useStore.setState({
     connected: true,
     offline: !!result.offline,
+    offlineReason: result.reason ?? "network",
     ...(result.offline ? { activeTab: "downloads" as Tab, navHistory: [{ tab: "downloads" as Tab }], navPos: 0 } : {}),
     serverUrl: result.url,
     username: result.username,

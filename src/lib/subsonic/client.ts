@@ -34,6 +34,18 @@ export class SubsonicApiError extends Error {
   }
 }
 
+export class ServerBackendError extends Error {
+  constructor(status: number) {
+    super(`HTTP ${status}`);
+  }
+}
+
+/** Why a server could not be used, for the offline bar. */
+export function offlineReason(e: unknown): "signin" | "backend" | "network" {
+  if (e instanceof SubsonicApiError) return "signin";
+  return e instanceof ServerBackendError ? "backend" : "network";
+}
+
 // Subsonic endpoints that accept a musicFolderId filter (per the spec /
 // OpenSubsonic) — the per-server library selection is injected into exactly
 // these in get(); anything else (detail lookups by id, playlists, scrobble…)
@@ -158,6 +170,8 @@ export class SubsonicClient {
     if (this.musicFolderIds.length === 1 && MUSIC_FOLDER_ENDPOINTS.has(endpoint)) params.musicFolderId = this.musicFolderIds[0];
     const qs = new URLSearchParams(params).toString();
     const resp = await fetch(`${this.baseUrl}/rest/${endpoint}?${qs}`);
+    // a proxy (the sync server's too) answers like this when Navidrome behind it is down
+    if (resp.status >= 502 && resp.status <= 504) throw new ServerBackendError(resp.status);
     const body = await resp.json();
     const root = body?.["subsonic-response"];
     if (!root) throw new Error("missing subsonic-response");

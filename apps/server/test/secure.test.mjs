@@ -1,3 +1,4 @@
+import { verifyPassword } from "../src/auth.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -283,4 +284,12 @@ test("on: a call that is turned away gets the Subsonic answer a client expects (
   assert.equal((await call("GET", "/api/user")).status, 401);
   assert.equal(seen.length, 0); // nothing of this reached Navidrome
   close();
+});
+
+test("verifyPassword: no answer from Navidrome is not a wrong password", async () => {
+  const answer = (status, body) => async () => ({ ok: status < 300, status, json: async () => body });
+  assert.equal(await verifyPassword("http://nd", "u", "p", answer(200, { "subsonic-response": { status: "ok" } })), true);
+  assert.equal(await verifyPassword("http://nd", "u", "p", answer(200, { "subsonic-response": { status: "failed" } })), false);
+  assert.equal(await verifyPassword("http://nd", "u", "p", answer(502, {})), null);
+  assert.equal(await verifyPassword("http://nd", "u", "p", async () => { throw new Error("EAI_AGAIN"); }), null);
 });

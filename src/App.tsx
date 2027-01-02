@@ -33,6 +33,12 @@ import { ShareDialog } from "./components/ShareDialog";
 import { UpdateBanner } from "./components/UpdateBanner";
 import { ApprovalPrompt } from "./components/ApprovalPrompt";
 
+const OFFLINE_REASONS = {
+  signin: "the server did not accept the sign-in.",
+  backend: "the server is up, but it cannot reach Navidrome.",
+  network: "the server cannot be reached.",
+};
+
 // Full old-app nav order (window.py's addTab sequence) — Home, Now Playing,
 // and Visualizer weren't built out yet, so they render Placeholder
 // for now rather than being left out of the nav bar entirely.
@@ -198,6 +204,14 @@ function NavTab({
 
 function DesktopApp() {
   const offline = useStore((s) => s.offline);
+  const offlineReason = useStore((s) => s.offlineReason);
+  const retryOnline = useStore((s) => s.retryOnline);
+  // Offline only lasts while the server does not answer: ask again by itself, no reload.
+  useEffect(() => {
+    if (!offline) return;
+    const timer = setInterval(() => void retryOnline(), 15_000);
+    return () => { clearInterval(timer); void queryClient.invalidateQueries(); };
+  }, [offline, retryOnline]);
   const activeTab    = useStore((s) => s.activeTab);
   const setTab       = useStore((s) => s.setTab);
   const pushNav      = useStore((s) => s.pushNav);
@@ -347,8 +361,8 @@ function DesktopApp() {
         <div className="flex flex-col flex-1 overflow-hidden" style={{ background: "var(--main-bg)" }}>
           {offline && (
             <div className="flex items-center" style={{ gap: 12, padding: "6px 16px", background: "var(--card-bg)", borderBottom: "1px solid var(--border)", color: "var(--text-secondary)", fontSize: "var(--fs-secondary)" }}>
-              <span style={{ flex: 1 }}>Offline: the server cannot be reached. Only your downloads play.</span>
-              <button onClick={() => window.location.reload()} style={{ background: "transparent", border: "1px solid var(--border)", borderRadius: 4, padding: "3px 12px", color: "var(--text-primary)", cursor: "pointer" }}>Try again</button>
+              <span style={{ flex: 1 }}>Offline: {OFFLINE_REASONS[offlineReason]} Only your downloads play.</span>
+              <button onClick={() => void retryOnline()} style={{ background: "transparent", border: "1px solid var(--border)", borderRadius: 4, padding: "3px 12px", color: "var(--text-primary)", cursor: "pointer" }}>Try again</button>
             </div>
           )}
           {/* Tab bar — two fixed sections, not centered against the old

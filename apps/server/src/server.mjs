@@ -260,7 +260,9 @@ export function createApp({ navidromeUrl, webRoot, store, bpmStore = createBpmSt
         if (!user || !password) return json(400, { error: "User name and password needed" });
         if (!limiter.hit("a:" + addr, 15, FIFTEEN_MIN) || !limiter.hit("u:" + user.toLowerCase(), 30, FIFTEEN_MIN)) return json(429, { error: "Too many attempts, wait a while" });
         const info = deviceInfo(b);
-        if (!(await checkPassword(navidromeUrl, user, password))) { note(user, info, "wrong-password"); return json(401, { error: "Wrong user name or password" }); }
+        const right = await checkPassword(navidromeUrl, user, password);
+        if (right === null) return json(503, { error: "navidrome_unreachable" });
+        if (!right) { note(user, info, "wrong-password"); return json(401, { error: "Wrong user name or password" }); }
         const name = devices.canonical(user);
         if (route === "/request") {
           if (!devices.has(name)) return json(409, { error: "no_trusted_device" });

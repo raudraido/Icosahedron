@@ -285,7 +285,7 @@ export const api = {
   setActiveServer: (id: string | null) => invoke<void>("set_active_server", { id }),
   connectServer: (id: string) => invoke<{ url: string; username: string } | null>("connect_server", { id }),
   testServer: (id: string) => invoke<boolean>("test_server", { id }),
-  tryAutoConnectSaved: () => invoke<{ url: string; username: string; offline?: boolean } | null>("try_auto_connect"),
+  tryAutoConnectSaved: () => invoke<{ url: string; username: string; offline?: boolean; reason?: "signin" | "backend" | "network" } | null>("try_auto_connect"),
   getMusicFolders: () => invoke<{ id: string; name: string }[]>("get_music_folders"),
   setServerLibrary: (id: string, folderIds: string[], folderNames: string[]) =>
     invoke<void>("set_server_library", { id, folderIds, folderNames }),

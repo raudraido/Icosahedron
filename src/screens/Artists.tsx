@@ -10,6 +10,7 @@ import { SearchBox } from "../components/SearchBox";
 import { SkeletonCard } from "../components/Skeleton";
 import { ScrollThumb } from "../components/ScrollThumb";
 import { ArtistDetail, fetchArtistPlaybackTracks } from "./ArtistDetail";
+import { ArtistSongs } from "./ArtistSongs";
 import { PLAY_ICON_DARK } from "../lib/theme";
 import { loadJSON, saveJSON } from "../components/TrackTable";
 
@@ -325,7 +326,9 @@ export function Artists() {
   if (selectedId) {
     return (
       <div className="h-full overflow-hidden page-fade-in">
-        <ArtistDetail artistId={selectedId} onBack={navBack} />
+        {navEntry?.allSongs
+          ? <ArtistSongs key={selectedId} artistId={selectedId} />
+          : <ArtistDetail artistId={selectedId} onBack={navBack} />}
       </div>
     );
   }

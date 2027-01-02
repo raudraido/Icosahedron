@@ -21,7 +21,7 @@ const PREF_LABELS: Record<PrefGroup, { label: string; description: string }> = {
   appearance: { label: "Appearance", description: "Theme and custom themes." },
   equalizer: { label: "Equalizer", description: "Bands, preamp and presets." },
   layout: { label: "Library layout", description: "Tab and home row order, left panel switches, sort choices, remaining time." },
-  scrobbling: { label: "Scrobbling and lyrics", description: "Scrobble, BPM detection and lyrics source switches, Bandsintown." },
+  scrobbling: { label: "Scrobbling and lyrics", description: "Scrobble, BPM detection and lyrics source switches, tour dates." },
 };
 
 const button = {

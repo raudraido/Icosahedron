@@ -61,9 +61,9 @@ function TourEventRow({ event }: { event: TourEvent }) {
       </div>
       <div className="min-w-0" style={{ flex: 1 }}>
         <p className="truncate" style={{ color: "var(--text-primary)", fontSize: "var(--fs-secondary)" }}>
-          {event.venue.name || place}
+          {event.venue.name || "TBA"}
         </p>
-        {place && event.venue.name && (
+        {place && (
           <p className="truncate" style={{ color: "var(--text-secondary)", fontSize: "calc(var(--fs-secondary) - 2px)" }}>{place}</p>
         )}
       </div>

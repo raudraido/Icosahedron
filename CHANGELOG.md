@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.21.10
 - **A long album on Now Playing stays compact:** *Show more* under *From This Album* opens a list of 20 songs that scrolls by itself, starting at the playing one, instead of stretching the page.
 - **Right-click a song on Now Playing** (*From This Album* and *Most Played by*) for the usual menu: queue, playlist, radio, favorites and so on.
 - **Offline mode ends by itself** when the server answers again, without interrupting the music, and the bar says what is wrong: server not reachable, Navidrome not reachable behind it, or the sign-in refused.

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useStore } from "../store";
+import { useStore, currentPlayStartedSec } from "../store";
 import { api, Playlist } from "../lib/api";
 import { useDownloads } from "../lib/downloads";
 import { getRecentTracks, formatRelativeTime, LastFmTrack } from "../lib/lastfm";
@@ -174,7 +174,12 @@ function RecentlyPlayed() {
   const liveNowPlaying: LastFmTrack | null = reportingFromHere && playing && currentTrack
     ? { name: currentTrack.title, artist: currentTrack.artist, album: currentTrack.album ?? "", nowPlaying: true, playedAt: null }
     : null;
-  const displayTracks = liveNowPlaying ? [liveNowPlaying, ...(tracks ?? []).filter((t) => !t.nowPlaying)] : tracks;
+  // A play is saved to the history half-way through the song, while it is still the row at the top: leave that
+  // one out until the next song starts. It carries the time this play started, so earlier plays stay.
+  const startedSec = currentPlayStartedSec();
+  const isThisPlay = (t: LastFmTrack) => startedSec > 0 && t.playedAt != null
+    && (Math.abs(t.playedAt - startedSec) <= 5 || (t.playedAt > startedSec && t.name.toLowerCase() === liveNowPlaying?.name.toLowerCase()));
+  const displayTracks = liveNowPlaying ? [liveNowPlaying, ...(tracks ?? []).filter((t) => !t.nowPlaying && !isThisPlay(t))] : tracks;
 
   function handleScroll(e: React.UIEvent<HTMLDivElement>) {
     const el = e.currentTarget;

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.21.11
 - **Recently Played shows the playing song once:** on a longer play it appeared twice, as the playing row and again as the newest history entry.
 - **Get Info from a song on Now Playing** dims and centres on the whole window, not only the middle column.
 

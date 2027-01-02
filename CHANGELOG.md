@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.21.9
 - **Adding songs to a playlist works again with secure sign-in on**, and so do removing songs and reordering them. The server turned these requests away and the app said nothing.
 - **On Tour names Ticketmaster** on the Now Playing screen too, where it still said Bandsintown, and a show without a venue name reads "TBA" in the artist info panel instead of an empty line.
 

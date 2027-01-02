@@ -13,6 +13,8 @@ export type Tab =
 
 export type NavEntry = {
   tab: Tab; album?: Album; artistId?: string; artistQuery?: string; playlist?: Playlist;
+  /** With artistId: the artist's "All songs" list instead of the artist page. */
+  allSongs?: boolean;
   /** Open Home showing this daily mix's tracklist (ForYou.tsx's MixDetail) —
    *  same pattern as `album`/`playlist` above, so the global back/forward
    *  buttons traverse in/out of a mix like any other detail view. */

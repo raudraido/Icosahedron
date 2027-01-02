@@ -1117,7 +1117,7 @@ export function TrackTable({
   async function toggleFavoriteFromMenu(track: Track) {
     try {
       await api.setFavorite(track.id, !track.starred, "id");
-      qc.invalidateQueries({ predicate: (q) => q.queryKey[0] === "album-tracks" || q.queryKey[0] === "tracks-native" || q.queryKey[0] === "starred" });
+      qc.invalidateQueries({ predicate: (q) => q.queryKey[0] === "album-tracks" || q.queryKey[0] === "tracks-native" || q.queryKey[0] === "starred" || q.queryKey[0] === "artist-play-all" });
     } catch { /* best-effort — row will just show the stale state until next fetch */ }
   }
 

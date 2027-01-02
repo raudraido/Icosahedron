@@ -593,6 +593,12 @@ export function ArtistDetail({ artistId }: Props) {
                   onClick={() => window.open(`https://en.wikipedia.org/wiki/${encodeURIComponent(data.artist.name.replace(/ /g, "_"))}`, "_blank")}
                   title="Wikipedia"
                 />
+                <button
+                  onClick={() => navigateTo({ tab: "artists", artistId, allSongs: true })}
+                  style={{ height: 30, padding: "0 14px", marginLeft: 6, background: "transparent", border: "1px solid var(--border)", borderRadius: 15, color: "var(--text-primary)", fontSize: "var(--fs-secondary)", fontWeight: "var(--fw-emphasis)", cursor: "pointer", whiteSpace: "nowrap" }}
+                >
+                  All songs
+                </button>
               </div>
             </div>
           </div>

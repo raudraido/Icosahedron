@@ -520,7 +520,7 @@ function TourCard({ pageIdx, events, loading }: { pageIdx: number; events: TourE
       {!bitEnabled ? (
         <div style={{ marginTop: 6 }}>
           <p style={{ color: "var(--text-primary)", fontSize: 12, fontWeight: "var(--fw-emphasis)" }}>See upcoming shows?</p>
-          <p style={{ color: "var(--text-secondary)", fontSize: 11, marginTop: 2 }}>Loads tour dates from Bandsintown. Only the artist name leaves your device.</p>
+          <p style={{ color: "var(--text-secondary)", fontSize: 11, marginTop: 2 }}>Loads tour dates from Ticketmaster. Only the artist name leaves your device.</p>
           <button
             onClick={enable}
             style={{ marginTop: 8, height: 30, padding: "0 16px", background: "var(--accent)", color: PLAY_ICON_DARK, fontWeight: "var(--fw-emphasis)", fontSize: 12, border: "none", borderRadius: 6, cursor: "pointer" }}
@@ -542,7 +542,7 @@ function TourCard({ pageIdx, events, loading }: { pageIdx: number; events: TourE
               {showAll ? "Show less" : `Show ${events.length - TOUR_LIMIT} more`}
             </button>
           )}
-          <p style={{ color: "var(--text-secondary)", opacity: 0.6, fontSize: 10, marginTop: 4 }}>Tour data via Bandsintown</p>
+          <p style={{ color: "var(--text-secondary)", opacity: 0.6, fontSize: 10, marginTop: 4 }}>Tour data via Ticketmaster</p>
         </>
       )}
     </Card>

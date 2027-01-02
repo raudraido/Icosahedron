@@ -256,15 +256,11 @@ export class SubsonicClient {
     await this.get("deletePlaylist", { id: playlistId });
   }
 
-  /** Removes a single track by its 0-based playlist position — a real POST,
-   *  same reason as addTracksToPlaylist/reorderPlaylistTracks below: the
-   *  flat-Record `get()` GET helper doesn't reliably apply updatePlaylist
-   *  mutations. */
-  async removeTrackFromPlaylist(playlistId: string, songIndex: number): Promise<void> {
-    const params = new URLSearchParams(this.authParams());
-    params.set("playlistId", playlistId);
-    params.append("songIndexToRemove", String(songIndex));
-    const resp = await fetch(`${this.baseUrl}/rest/updatePlaylist`, { method: "POST", body: params });
+  /** updatePlaylist as a POST, for id lists too long for a URL. The sign-in stays in the address: the
+   *  engine's secure sign-in reads it only there (or from the header), never from the body. */
+  private async postPlaylistUpdate(params: URLSearchParams): Promise<void> {
+    const qs = new URLSearchParams(this.authParams()).toString();
+    const resp = await fetch(`${this.baseUrl}/rest/updatePlaylist?${qs}`, { method: "POST", body: params });
     const body = await resp.json();
     const root = body?.["subsonic-response"];
     if (!root || root.status !== "ok") {
@@ -272,19 +268,25 @@ export class SubsonicClient {
     }
   }
 
+  /** Removes a single track by its 0-based playlist position — a real POST,
+   *  same reason as addTracksToPlaylist/reorderPlaylistTracks below: the
+   *  flat-Record `get()` GET helper doesn't reliably apply updatePlaylist
+   *  mutations. */
+  async removeTrackFromPlaylist(playlistId: string, songIndex: number): Promise<void> {
+    const params = new URLSearchParams();
+    params.set("playlistId", playlistId);
+    params.append("songIndexToRemove", String(songIndex));
+    await this.postPlaylistUpdate(params);
+  }
+
   /** Appends tracks to an existing playlist — uses songIdToAdd only, doesn't touch existing entries.
    *  Needs a real POST with repeated songIdToAdd params, which the flat-Record `get()` helper can't express. */
   async addTracksToPlaylist(playlistId: string, trackIds: string[]): Promise<void> {
     if (!trackIds.length) return;
-    const params = new URLSearchParams(this.authParams());
+    const params = new URLSearchParams();
     params.set("playlistId", playlistId);
     for (const id of trackIds) params.append("songIdToAdd", id);
-    const resp = await fetch(`${this.baseUrl}/rest/updatePlaylist`, { method: "POST", body: params });
-    const body = await resp.json();
-    const root = body?.["subsonic-response"];
-    if (!root || root.status !== "ok") {
-      throw new SubsonicApiError(root?.error?.code ?? 0, root?.error?.message ?? "updatePlaylist failed");
-    }
+    await this.postPlaylistUpdate(params);
   }
 
   /** Replaces the entire playlist content with a new track order — Subsonic has no
@@ -292,16 +294,11 @@ export class SubsonicClient {
    *  index-shift bugs on older servers) then re-adds the full id list in the new
    *  order, all in one POST. Matches the old app's update_playlist_tracks exactly. */
   async reorderPlaylistTracks(playlistId: string, currentLength: number, newTrackIds: string[]): Promise<void> {
-    const params = new URLSearchParams(this.authParams());
+    const params = new URLSearchParams();
     params.set("playlistId", playlistId);
     for (let i = currentLength - 1; i >= 0; i--) params.append("songIndexToRemove", String(i));
     for (const id of newTrackIds) params.append("songIdToAdd", id);
-    const resp = await fetch(`${this.baseUrl}/rest/updatePlaylist`, { method: "POST", body: params });
-    const body = await resp.json();
-    const root = body?.["subsonic-response"];
-    if (!root || root.status !== "ok") {
-      throw new SubsonicApiError(root?.error?.code ?? 0, root?.error?.message ?? "updatePlaylist failed");
-    }
+    await this.postPlaylistUpdate(params);
   }
 
   /** Similar-artist songs for "Start Radio" — requires a Last.fm/AudioMuse-backed Navidrome server;

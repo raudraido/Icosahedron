@@ -33,7 +33,7 @@ Preferences are split further, because the shared blob is one list of keys (see 
 | Appearance | theme, custom themes |
 | Equalizer | `eq_settings` |
 | Library layout | tab order, home row order, left-panel switches, sort choices, "show remaining time" |
-| Scrobbling and lyrics | scrobble / BPM-detection / lyrics-source switches, Bandsintown |
+| Scrobbling and lyrics | scrobble / BPM-detection / lyrics-source switches, tour dates |
 
 The blob is replaced as a whole, so a player with a group switched off must keep sending back the keys it does not manage exactly as it received them, and ignore those keys when they change.
 

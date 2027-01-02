@@ -2,7 +2,7 @@
 
 The server is the **sync engine and the web app it serves** (one Docker image, `ghcr.io/raudraido/icosahedron-server`). Versions before 0.16.0 shared one number with the other apps (0.15.3 to 0.15.9); the full text of those releases is in the [main changelog](../../CHANGELOG.md). What each version needs and gives: [docs/compatibility.md](../../docs/compatibility.md).
 
-## Unreleased
+## 0.20.10
 - **Recently Played shows the playing song once:** on a longer play it appeared twice, as the playing row and again as the newest history entry.
 - **Web: Get Info from a song on Now Playing** dims and centres on the whole window, not only the middle column.
 
